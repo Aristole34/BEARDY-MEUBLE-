@@ -1,3 +1,79 @@
-import {NextResponse} from 'next/server';
-import {createClient} from '@supabase/supabase-js';
-export async function POST(req:Request){try{const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!secret)return NextResponse.json({error:'Les commandes en ligne ne sont pas encore activées : la clé serveur sécurisée Supabase doit être configurée dans Vercel.'},{status:503});const url=process.env.NEXT_PUBLIC_SUPABASE_URL;if(!url)return NextResponse.json({error:'Configuration serveur incomplète.'},{status:503});const db=createClient(url,secret,{auth:{persistSession:false}});const b=await req.json();if(!b.productId||typeof b.fullName!=='string'||typeof b.phone!=='string'||typeof b.wilaya!=='string'||typeof b.commune!=='string'||typeof b.address!=='string'||!Number.isInteger(b.quantity)||b.quantity<1||b.quantity>10)return NextResponse.json({error:'Veuillez vérifier les informations du formulaire.'},{status:400});const {data:p,error:pe}=await db.from('products').select('id,name,sku,price_dzd,stock_quantity,is_active').eq('id',b.productId).eq('is_active',true).single();if(pe||!p)return NextResponse.json({error:'Ce produit est indisponible.'},{status:404});if(p.stock_quantity!==null&&p.stock_quantity<b.quantity)return NextResponse.json({error:'Stock insuffisant.'},{status:409});const {data:rate}=await db.from('delivery_rates').select('home_fee_dzd,stopdesk_fee_dzd,rate_status').eq('wilaya',b.wilaya).eq('is_active',true).maybeSingle();if(!rate||rate.rate_status!=='confirmed')return NextResponse.json({error:'Les frais de livraison pour cette wilaya doivent être confirmés. Contactez-nous avant de commander.'},{status:409});const fee=b.deliveryMethod==='stopdesk'?rate.stopdesk_fee_dzd:rate.home_fee_dzd;if(typeof fee!=='number')return NextResponse.json({error:'Mode de livraison indisponible pour cette wilaya.'},{status:409});const subtotal=Number(p.price_dzd)*b.quantity;const {data:o,error:oe}=await db.from('orders').insert({customer_name:b.fullName.trim(),phone:b.phone.trim(),wilaya:b.wilaya.trim(),commune:b.commune.trim(),delivery_address:b.address.trim(),subtotal_dzd:subtotal,delivery_fee_dzd:fee,total_dzd:subtotal+fee,delivery_method:b.deliveryMethod==='stopdesk'?'stopdesk':'home',payment_method:'cash_on_delivery',status:'pending'}).select('id,order_number').single();if(oe||!o)throw oe;const {error:ie}=await db.from('order_items').insert({order_id:o.id,product_id:p.id,product_name:p.name,product_sku:p.sku,unit_price_dzd:p.price_dzd,quantity:b.quantity,line_total_dzd:subtotal});if(ie){await db.from('orders').delete().eq('id',o.id);throw ie}return NextResponse.json({ok:true,orderNumber:o.order_number})}catch(e){console.error('order submission failed',e);return NextResponse.json({error:'Une erreur est survenue. Veuillez réessayer ou nous contacter.'},{status:500})}}
+import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+
+export const dynamic = 'force-dynamic';
+
+type OrderPayload = {
+  productId?: unknown;
+  fullName?: unknown;
+  phone?: unknown;
+  wilaya?: unknown;
+  commune?: unknown;
+  address?: unknown;
+  notes?: unknown;
+  quantity?: unknown;
+  deliveryMethod?: unknown;
+};
+
+const clean = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+
+export async function POST(request: Request) {
+  try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    if (!url || !key) {
+      return NextResponse.json({ error: 'Le service de commande est momentanément indisponible.' }, { status: 503 });
+    }
+
+    const body = await request.json() as OrderPayload;
+    const productId = clean(body.productId);
+    const fullName = clean(body.fullName);
+    const phone = clean(body.phone);
+    const wilaya = clean(body.wilaya);
+    const commune = clean(body.commune);
+    const address = clean(body.address);
+    const notes = clean(body.notes);
+    const deliveryMethod = body.deliveryMethod === 'stopdesk' ? 'stopdesk' : 'home';
+    const quantity = Number(body.quantity);
+
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (!uuid.test(productId) || fullName.length < 2 || fullName.length > 100 ||
+        phoneDigits.length < 8 || phoneDigits.length > 15 || wilaya.length < 2 ||
+        wilaya.length > 80 || commune.length < 2 || commune.length > 100 ||
+        (deliveryMethod === 'home' && address.length < 5) || address.length > 300 ||
+        !Number.isInteger(quantity) || quantity < 1 || quantity > 20 || notes.length > 500) {
+      return NextResponse.json({ error: 'Veuillez vérifier le nom, le téléphone, la wilaya, la commune et la quantité.' }, { status: 400 });
+    }
+
+    const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await supabase.rpc('create_store_order', {
+      p_customer_name: fullName,
+      p_phone: phone,
+      p_wilaya: wilaya,
+      p_commune: commune,
+      p_address: address || commune,
+      p_notes: notes,
+      p_items: [{ product_id: productId, quantity }],
+      p_delivery_method: deliveryMethod
+    });
+
+    if (error) {
+      const message = error.message || '';
+      const safeMessage = message.includes('تعذر') || message.includes('التوصيل') || message.includes('متاح') ||
+        message.includes('الكمية') || message.includes('معلومات') || message.includes('صالح')
+        ? message : 'Impossible de confirmer cette commande pour le moment. Veuillez réessayer.';
+      return NextResponse.json({ error: safeMessage }, { status: 409 });
+    }
+
+    const result = data as { order_number?: number; total_dzd?: number } | null;
+    if (!result?.order_number) {
+      return NextResponse.json({ error: 'La commande n’a pas pu être confirmée. Veuillez réessayer.' }, { status: 500 });
+    }
+
+    return NextResponse.json({ ok: true, orderNumber: result.order_number, totalDzd: result.total_dzd });
+  } catch (error) {
+    console.error('order submission failed', error);
+    return NextResponse.json({ error: 'Une erreur est survenue. Veuillez réessayer ou nous contacter.' }, { status: 500 });
+  }
+}
