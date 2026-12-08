@@ -19,7 +19,7 @@ export default async function Home({ searchParams }: HomeProps) {
     return categoryMatch && searchMatch;
   });
   const featured = products.filter((product) => product.is_featured);
-  const collection = featured.length && !params.category && !query ? featured : products;
+  const collection = !params.category && !query ? [...featured, ...products.filter((product) => !product.is_featured)] : products;
 
   return <main className="shell">
     <div className="announcement">BEARDY WOOD · MOBILIER & OBJETS POUR VIVRE MIEUX</div>
