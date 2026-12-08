@@ -3,14 +3,23 @@ import { supabase } from '@/lib/supabase';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = 'https://beardy-wood.vercel.app';
-  const { data } = await supabase.from('products').select('slug,updated_at').eq('is_active', true);
+  const [{ data: products }, { data: landingPages }] = await Promise.all([
+    supabase.from('products').select('slug,updated_at').eq('is_active', true),
+    supabase.from('landing_pages').select('slug,updated_at').eq('status', 'published')
+  ]);
   return [
     { url: base, changeFrequency: 'daily', priority: 1 },
-    ...(data || []).map((product) => ({
+    ...(products || []).map((product) => ({
       url: base + '/p/' + product.slug,
       lastModified: product.updated_at ? new Date(product.updated_at) : new Date(),
       changeFrequency: 'weekly' as const,
       priority: 0.8
+    })),
+    ...(landingPages || []).map((page) => ({
+      url: base + '/l/' + page.slug,
+      lastModified: page.updated_at ? new Date(page.updated_at) : new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.9
     }))
   ];
 }
