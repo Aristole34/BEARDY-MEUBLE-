@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       p_phone: phone,
       p_wilaya: wilaya,
       p_commune: commune,
-      p_address: address || commune,
+      p_address: address || ('Stop Desk - ' + commune),
       p_notes: notes,
       p_items: [{ product_id: productId, quantity }],
       p_delivery_method: deliveryMethod
