@@ -1,3 +1,10 @@
 import type { NextConfig } from 'next';
-const nextConfig: NextConfig = { images: { remotePatterns: [{ protocol: 'https', hostname: '**' }] } };
+
+const nextConfig: NextConfig = {
+  images: { remotePatterns: [{ protocol: 'https', hostname: '**' }] },
+  async redirects() {
+    return [{ source: '/p/Not', destination: '/p/chaise-classique', permanent: true }];
+  }
+};
+
 export default nextConfig;
