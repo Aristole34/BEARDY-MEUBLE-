@@ -329,3 +329,14 @@ body:has(.dh-home) .header-search{display:grid;place-items:center;width:36px;hei
 .mp-brand-logo{display:block;width:clamp(150px,20vw,245px);height:auto;max-height:68px;object-fit:contain;background:#050505;border-radius:3px}
 .oak-header .mp-brand-logo{width:clamp(145px,34vw,205px);max-height:54px}
 @media(max-width:700px){.mp-brand-logo{width:168px;max-height:52px}.oak-header .mp-brand-logo{width:158px;max-height:48px}}
+
+/* Reliable brand and image fallbacks on mobile */
+.mp-brand-logo{display:block;width:clamp(150px,24vw,245px);height:auto;max-height:68px;object-fit:contain;background:#050505;border-radius:3px}
+.oak-header .mp-brand-logo{width:clamp(145px,34vw,205px);max-height:54px}
+.oak-product-photo{background:#e9e5dc;position:relative;overflow:hidden}
+.oak-no-photo{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:linear-gradient(145deg,#e8e4dc,#d5cec2);color:#8a765d;font:600 34px 'Playfair Display',serif;letter-spacing:.12em}
+.oak-no-photo:after{content:'MP PROFESSIONNEL MEUBLES';font:600 8px 'DM Sans',sans-serif;letter-spacing:.16em}
+.oak-hero-image-fallback{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;background:linear-gradient(125deg,#55483d,#c9c3b6 85%);color:#fff}
+.oak-hero-image-fallback span{font:500 82px 'Playfair Display',serif;opacity:.24}
+.oak-hero-image-fallback small{font-size:10px;letter-spacing:.2em}
+@media(max-width:700px){.mp-brand-logo{width:168px;max-height:52px}.oak-header .mp-brand-logo{width:158px;max-height:48px}}
