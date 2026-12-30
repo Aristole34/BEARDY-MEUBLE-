@@ -39,7 +39,7 @@ export default async function Boutique({ searchParams }: Props) {
     <StoreHeader />
     <div className="bw-breadcrumb"><Link href="/">Accueil</Link> / Boutique</div>
     <div className="bw-catalog-head">
-      <div><p className="eyebrow">BEARDY MEUBLE · COLLECTIONS</p><h1>{active?.name || 'La boutique'}</h1><p>Découvrez les pièces disponibles et trouvez le meuble qui correspond à votre espace.</p></div>
+      <div><p className="eyebrow">MP PROFESSIONNEL MEUBLES · COLLECTIONS</p><h1>{active?.name || 'La boutique'}</h1><p>Découvrez les pièces disponibles et trouvez le meuble qui correspond à votre espace.</p></div>
       <span>{products.length} produit(s)</span>
     </div>
     <form className="bw-catalog-tools" action="/boutique">
