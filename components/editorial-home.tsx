@@ -205,7 +205,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
         <section className="mp-editorial-hero">
           <div className="mp-editorial-hero-copy">
             <span className="mp-eyebrow">MP PROFESSIONNEL MEUBLES · ALGÉRIE</span>
-            <h1>Le bois<br /><em>à vivre.</em></h1>
+            <h1>Le mobilier<br /><em>à vivre.</em></h1>
             <p>Des meubles aux lignes franches, des matières expressives et un savoir-faire pensé pour accompagner vos espaces au quotidien.</p>
             <Link className="mp-pill-button" href="/boutique">Explorer la collection <span><ArrowUpRight size={16} /></span></Link>
             <div className="mp-hero-index"><span>01 — 03</span><span>Mobilier contemporain</span></div>
@@ -234,7 +234,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
         <section className="mp-editorial-about" id="about">
           <div className="mp-about-index">01 / QUI SOMMES-NOUS</div>
           <div className="mp-about-main">
-            <h2>Le bois<br />prend <em>forme.</em></h2>
+            <h2>Le mobilier<br />prend <em>place.</em></h2>
             <div>
               <p>Des formes équilibrées, des matières choisies et une attention portée aux détails. Découvrez notre univers mobilier et nos pièces pensées pour durer.</p>
               <Link className="mp-outline-button" href="/boutique">Découvrir MP <ArrowUpRight size={15} /></Link>
@@ -262,7 +262,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
         <section className="mp-editorial-materials mp-editorial-wrap" id="materials">
           <div className="mp-section-heading">
             <div><span className="mp-eyebrow">03 / MATIÈRES & FINITIONS</span><h2>Le sens du<br />détail<span>.</span></h2></div>
-            <p>Le bois, les finitions et les textures donnent à chaque pièce son caractère. Explorez les nuances qui inspirent notre univers.</p>
+            <p>Les matières, les finitions et les textures donnent à chaque pièce son caractère. Explorez les détails qui inspirent notre sélection de mobilier.</p>
           </div>
           <div className="mp-material-grid">
             {materials.map((material, index) => (
@@ -327,11 +327,11 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       </main>
 
       <footer className="mp-editorial-footer mp-editorial-wrap">
-        <div className="mp-footer-brand"><span className="bw-wordmark">MP<small>PROFESSIONNEL MEUBLES</small></span><p>Mobilier & travail du bois<br />Algérie</p></div>
+        <div className="mp-footer-brand"><span className="bw-wordmark">MP<small>PROFESSIONNEL MEUBLES</small></span><p>Mobilier & aménagement professionnel<br />Algérie</p></div>
         <div><span>EXPLORER</span><Link href="/boutique">Boutique</Link><a href="#collections">Collections</a><a href="#materials">Matériaux</a></div>
         <div><span>VOTRE COMPTE</span><Link href="/favoris">Favoris</Link><Link href="/panier">Panier</Link></div>
         <div><span>CONTACT</span>{phone ? <a href={"tel:" + phone}>Nous appeler</a> : <p>Contactez-nous via la boutique</p>}<Link href="/boutique">Nous découvrir <ArrowUpRight size={13} /></Link></div>
-        <div className="mp-footer-bottom"><span>© 2026 MP PROFESSIONNEL MEUBLES</span><span>BOIS · MATIÈRE · SAVOIR-FAIRE</span></div>
+        <div className="mp-footer-bottom"><span>© 2026 MP PROFESSIONNEL MEUBLES</span><span>MOBILIER · DESIGN · CONFORT</span></div>
       </footer>
     </div>
   );
