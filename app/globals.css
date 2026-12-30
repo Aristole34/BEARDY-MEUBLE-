@@ -882,3 +882,41 @@ html{scroll-behavior:smooth}
  .mp-motion-reveal,.mp-motion-reveal.mp-motion-visible{opacity:1!important;filter:none!important;transform:none!important}
  .mp-collection-image img,.mp-interior-card img,.mp-editorial-product-media img,.mp-material-swatch img{transform:none!important;filter:none!important}
 }
+
+
+/* MP RADIAL PRODUCT REVEAL — grow from one center point, reverse into the center */
+.mp-editorial-hero-visual img,
+.mp-scandi-banner-visual img,
+.mp-collection-image img,
+.mp-interior-card img,
+.mp-editorial-product-media img,
+.mp-material-swatch img{
+  clip-path:circle(0% at 50% 50%);
+  transition:
+    clip-path 1.35s cubic-bezier(.16,1,.3,1),
+    transform 1.5s cubic-bezier(.16,1,.3,1),
+    filter 1.2s ease;
+  will-change:clip-path,transform;
+}
+.mp-editorial-hero-visual.mp-motion-visible img,
+.mp-scandi-banner-visual.mp-motion-visible img,
+.mp-collection-card.mp-motion-visible .mp-collection-image img,
+.mp-interior-card.mp-motion-visible img,
+.mp-editorial-product.mp-motion-visible .mp-editorial-product-media img,
+.mp-material-card.mp-motion-visible .mp-material-swatch img{
+  clip-path:circle(76% at 50% 50%);
+}
+.mp-editorial-hero-visual:not(.mp-motion-visible) img,
+.mp-scandi-banner-visual:not(.mp-motion-visible) img,
+.mp-collection-card:not(.mp-motion-visible) .mp-collection-image img,
+.mp-interior-card:not(.mp-motion-visible) img,
+.mp-editorial-product:not(.mp-motion-visible) .mp-editorial-product-media img,
+.mp-material-card:not(.mp-motion-visible) .mp-material-swatch img{
+  clip-path:circle(0% at 50% 50%);
+}
+@media(prefers-reduced-motion:reduce){
+ .mp-editorial-hero-visual img,.mp-scandi-banner-visual img,.mp-collection-image img,
+ .mp-interior-card img,.mp-editorial-product-media img,.mp-material-swatch img{
+   clip-path:none!important;transition:none!important;
+ }
+}
