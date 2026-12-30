@@ -49,6 +49,7 @@ export default async function ProductPage({ params }: Props) {
         <ProductGallery images={images} productName={product.name} />
         <div className="bw-detail-copy">
           <p className="eyebrow">MP PROFESSIONNEL MEUBLES</p>
+          <p className="notice">Photo illustrative — visuel de présentation non contractuel. Le modèle exact, les finitions et les coloris sont à confirmer.</p>
           <h1>{product.name}</h1>
           {Number(product.price_dzd) > 0 ? <div className="bw-detail-price">{Number(product.price_dzd).toLocaleString('fr-DZ')} DA</div> : null}
           {product.short_description ? <p>{product.short_description}</p> : null}
