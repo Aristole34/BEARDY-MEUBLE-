@@ -3,15 +3,15 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://beardy-wood.vercel.app'),
-  title: { default: 'Beardy Meuble — Mobilier & décoration', template: '%s | Beardy Meuble' },
-  description: 'Découvrez une sélection de mobilier et de décoration aux lignes intemporelles. Beardy Meuble, mobilier & décoration en Algérie.',
-  applicationName: 'Beardy Meuble',
+  title: { default: 'MP Professionnel Meubles Algeria — Mobilier & décoration', template: '%s | MP Professionnel Meubles Algeria' },
+  description: 'Découvrez une sélection de mobilier et de décoration aux lignes intemporelles. MP Professionnel Meubles Algeria, mobilier & décoration en Algérie.',
+  applicationName: 'MP Professionnel Meubles Algeria',
   openGraph: {
     type: 'website',
     locale: 'fr_DZ',
-    siteName: 'Beardy Meuble',
-    title: 'Beardy Meuble — Mobilier & décoration',
-    description: 'Des meubles qui donnent du caractère à votre intérieur.'
+    siteName: 'MP Professionnel Meubles Algeria',
+    title: 'MP Professionnel Meubles Algeria — Mobilier & décoration',
+    description: 'Mobilier professionnel et décoration en Algérie.'
   },
   robots: { index: true, follow: true }
 };
