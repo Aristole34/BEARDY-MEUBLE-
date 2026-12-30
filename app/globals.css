@@ -677,3 +677,28 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){
  .mp-collection-card.mp-motion-reveal,.mp-material-card.mp-motion-reveal,.mp-editorial-product.mp-motion-reveal,.mp-interior-card.mp-motion-reveal{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}
 }
+
+/* MP six-layer motion refinement */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:mp-route-out .22s ease both}
+::view-transition-new(root){animation:mp-route-in .38s cubic-bezier(.19,1,.22,1) both}
+@keyframes mp-route-out{to{opacity:.78;transform:translate3d(-9px,0,0)}}
+@keyframes mp-route-in{from{opacity:.72;transform:translate3d(14px,0,0)}to{opacity:1;transform:none}}
+.mp-editorial-hero-copy.mp-motion-reveal{transform:translate3d(-52px,12px,0);filter:blur(4px)}
+.mp-editorial-hero-copy.mp-motion-reveal.mp-motion-visible{transform:none;filter:blur(0)}
+.mp-scandi-banner-copy.mp-motion-reveal{transform:translate3d(-42px,18px,0)}
+.mp-scandi-banner-visual.mp-motion-reveal{transform:translate3d(58px,24px,0) scale(.965)}
+.mp-scandi-banner-copy.mp-motion-reveal.mp-motion-visible,.mp-scandi-banner-visual.mp-motion-reveal.mp-motion-visible{transform:none}
+.mp-editorial-about.mp-motion-reveal,.mp-editorial-contact.mp-motion-reveal{transform:translate3d(0,42px,0) scale(.985)}
+.mp-editorial-about.mp-motion-reveal.mp-motion-visible,.mp-editorial-contact.mp-motion-reveal.mp-motion-visible{transform:none}
+.mp-collection-card:hover .mp-collection-image img,.mp-interior-card:hover img{transform:scale(1.075) translate3d(0,-3px,0)}
+.mp-editorial-product:hover .mp-editorial-product-media img{transform:scale(1.065)}
+.mp-pill-button:hover,.mp-outline-button:hover{transform:translate3d(0,-3px,0) scale(1.015)}
+.mp-editorial-actions a,.mp-editorial-actions button,.bw-header-actions a,.bw-header-actions button{transition:transform .25s var(--mp-motion-ease),opacity .25s ease}
+.mp-editorial-actions a:hover,.mp-editorial-actions button:hover,.bw-header-actions a:hover,.bw-header-actions button:hover{transform:translateY(-2px)}
+.mp-add-button.is-added{animation:mp-cart-confirm .48s var(--mp-motion-ease);color:var(--bw-olive,#66734b)}
+@keyframes mp-cart-confirm{0%{transform:scale(1)}38%{transform:scale(1.09) translateY(-2px)}72%{transform:scale(.97)}100%{transform:scale(1)}}
+.mp-editorial-cart span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#69734a;color:#fff;transition:transform .25s var(--mp-motion-ease)}
+.mp-editorial-cart:hover span{transform:scale(1.12)}
+@media(max-width:680px){::view-transition-old(root){animation:mp-route-out .16s ease both}::view-transition-new(root){animation:mp-route-in .28s cubic-bezier(.19,1,.22,1) both}.mp-pill-button:hover,.mp-outline-button:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.mp-add-button.is-added{animation:none!important}}
