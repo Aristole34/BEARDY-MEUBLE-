@@ -820,3 +820,65 @@ html{scroll-behavior:smooth}
   100%{transform:scale(1.08);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.mp-liquid-ripple{animation:none!important;display:none!important}}
+
+
+/* MP REPEATABLE SCROLL CINEMA — elements enter, then gracefully leave on reverse scroll */
+.mp-motion-reveal{
+  opacity:0;
+  filter:blur(5px);
+  transition:opacity .72s cubic-bezier(.19,1,.22,1),transform .95s cubic-bezier(.19,1,.22,1),filter .85s ease;
+}
+.mp-motion-reveal.mp-motion-visible{opacity:1;filter:blur(0)}
+.mp-editorial-hero-copy.mp-motion-reveal:not(.mp-motion-visible){transform:translate3d(-42px,0,0) scale(.985)}
+.mp-editorial-hero-visual.mp-motion-reveal:not(.mp-motion-visible){transform:translate3d(52px,24px,0) scale(.965)}
+.mp-section-heading.mp-motion-reveal:not(.mp-motion-visible){transform:translate3d(0,36px,0);filter:blur(7px)}
+.mp-collection-card.mp-motion-reveal:not(.mp-motion-visible),
+.mp-material-card.mp-motion-reveal:not(.mp-motion-visible),
+.mp-editorial-product.mp-motion-reveal:not(.mp-motion-visible),
+.mp-interior-card.mp-motion-reveal:not(.mp-motion-visible){
+  transform:translate3d(0,54px,0) rotateX(4deg) scale(.965);
+  filter:blur(6px) saturate(.8);
+}
+.mp-collection-card:nth-child(even).mp-motion-reveal:not(.mp-motion-visible),
+.mp-editorial-product:nth-child(even).mp-motion-reveal:not(.mp-motion-visible){transform:translate3d(0,54px,0) rotateX(-4deg) scale(.965)}
+.mp-collection-card.mp-motion-visible,.mp-material-card.mp-motion-visible,
+.mp-editorial-product.mp-motion-visible,.mp-interior-card.mp-motion-visible{
+  transform:translate3d(0,0,0) rotateX(0) rotateY(0) scale(1);
+  filter:blur(0) saturate(1);
+}
+/* Scroll rail starts completely empty and fills smoothly with page progress */
+.mp-scroll-progress{height:2px;background:rgba(25,31,23,.12);overflow:hidden}
+.mp-scroll-progress>span{transform-origin:left center;transition:transform .12s linear;background:linear-gradient(90deg,#18251b 0%,#64734a 58%,#c2c9ad 100%);box-shadow:0 0 10px rgba(100,115,74,.24)}
+/* Gallery imagery gets a deeper, cinematic moving-window treatment */
+.mp-collection-image img,.mp-interior-card img,.mp-editorial-product-media img,.mp-material-swatch img{
+  transform:scale(1.16) translate3d(0,2%,0);
+  transition:transform 1.35s cubic-bezier(.16,1,.3,1),filter 1.1s ease;
+}
+.mp-collection-card.mp-motion-visible .mp-collection-image img,
+.mp-interior-card.mp-motion-visible img,
+.mp-editorial-product.mp-motion-visible .mp-editorial-product-media img,
+.mp-material-card.mp-motion-visible .mp-material-swatch img{
+  transform:scale(1.015) translate3d(0,0,0);
+  filter:saturate(1.04) contrast(1.025);
+}
+.mp-collection-card:not(.mp-motion-visible) .mp-collection-image img,
+.mp-interior-card:not(.mp-motion-visible) img,
+.mp-editorial-product:not(.mp-motion-visible) .mp-editorial-product-media img,
+.mp-material-card:not(.mp-motion-visible) .mp-material-swatch img{
+  transform:scale(1.18) translate3d(0,3%,0);
+  filter:saturate(.78) brightness(.92);
+}
+.mp-collection-card:hover .mp-collection-image img,.mp-interior-card:hover img,
+.mp-editorial-product:hover .mp-editorial-product-media img{
+  transform:scale(1.075) translate3d(0,-1%,0);
+}
+@media(max-width:680px){
+ .mp-collection-card.mp-motion-reveal:not(.mp-motion-visible),
+ .mp-material-card.mp-motion-reveal:not(.mp-motion-visible),
+ .mp-editorial-product.mp-motion-reveal:not(.mp-motion-visible),
+ .mp-interior-card.mp-motion-reveal:not(.mp-motion-visible){transform:translate3d(0,32px,0) scale(.98);filter:blur(4px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .mp-motion-reveal,.mp-motion-reveal.mp-motion-visible{opacity:1!important;filter:none!important;transform:none!important}
+ .mp-collection-image img,.mp-interior-card img,.mp-editorial-product-media img,.mp-material-swatch img{transform:none!important;filter:none!important}
+}
