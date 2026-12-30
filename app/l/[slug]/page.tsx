@@ -33,7 +33,7 @@ const money = (value: number) => new Intl.NumberFormat('fr-DZ', { maximumFractio
 export default async function LandingPage({ params }: Props) {
   const { slug } = await params; const page = await getPage(slug); if (!page) notFound();
   const product = page.products as unknown as Product;
-  if (!product?.is_active) notFound();
+  if (!product?.is_active || !product?.storefront_visible) notFound();
   const images = [...new Set([page.hero_image_url, ...(product.images || [])].filter((x): x is string => Boolean(x && x.trim())))];
   const specs = product.specifications && typeof product.specifications === 'object'
     ? Object.entries(product.specifications).filter(([, value]) => (typeof value === 'string' || typeof value === 'number') && String(value).trim())
