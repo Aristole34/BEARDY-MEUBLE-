@@ -1,14 +1,67 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
-import {supabase} from '@/lib/supabase';
+import { notFound } from 'next/navigation';
+import { supabase } from '@/lib/supabase';
 import OrderForm from './order-form';
 import AddToCartButton from '@/components/add-to-cart-button';
-import {getDemoProduct} from '@/lib/demo-products';
-type Props={params:Promise<{slug:string}>};
-async function getProduct(slug:string){const {data}=await supabase.from('products').select('id,name,slug,price_dzd,images,description,short_description,specifications,stock_quantity,category_id').eq('slug',slug).eq('is_active',true).maybeSingle();return data;}
-export async function generateMetadata({params}:Props):Promise<Metadata>{const {slug}=await params;const p=await getProduct(slug);const demo=getDemoProduct(slug);if(!p&&!demo)return{title:'Produit introuvable | Beardy Meuble'};const name=p?.name||demo!.name;return{title:name+' | Beardy Meuble',description:p?.short_description||p?.description?.slice(0,155)||(demo?'Aperçu de démonstration non commandable.':'Découvrez '+name+' chez Beardy Meuble.'),openGraph:{title:name+' | Beardy Meuble',images:p?.images?.[0]?[p.images[0]]:demo?[demo.image]:[]}};}
-export default async function ProductPage({params}:Props){const {slug}=await params;const p=await getProduct(slug);if(!p){const demo=getDemoProduct(slug);if(!demo)notFound();return <main className="bw-product-page"><div className="announcement">APERÇU DE DÉMONSTRATION · NON COMMANDABLE</div><header className="bw-header shell"><Link className="bw-brand" href="/">BEARDY <span>MEUBLE</span></Link><nav className="bw-nav"><Link href="/boutique">La boutique</Link><Link href="/favoris">Favoris</Link><Link href="/panier">Panier ↗</Link></nav></header><div className="bw-catalog shell"><div className="bw-breadcrumb"><Link href="/">Accueil</Link> / <Link href="/boutique">Boutique</Link> / {demo.category}</div><section className="bw-detail"><div className="bw-detail-gallery"><div className="bw-detail-main"><img src={demo.image} alt={'Aperçu de démonstration — '+demo.category}/></div></div><div className="bw-detail-copy"><p className="eyebrow">BEARDY MEUBLE · APERÇU VISUEL</p><h1>{demo.name}</h1><div className="bw-detail-price">{demo.price.toLocaleString('fr-DZ')} DA</div><p>Cette fiche est un aperçu de démonstration pour visualiser le parcours produit. Ce prix est fictif et ne constitue pas une offre commerciale.</p><div className="notice">Ce produit de démonstration n’est pas disponible à la commande. Ajoutez vos vrais produits depuis le panneau administrateur pour activer les commandes.</div><Link className="btn" href={'/boutique?category='+demo.slug.replace(/^demo-/,'')}>Voir la catégorie ↗</Link></div></section></div></main>;}
- const images=(p.images||[]).filter((x:string)=>typeof x==='string'&&x.trim());const specs=p.specifications&&typeof p.specifications==='object'?Object.entries(p.specifications as Record<string,unknown>).filter(([,v])=>typeof v==='string'||typeof v==='number'):[];
- return <main className="bw-product-page"><div className="announcement">BEARDY MEUBLE · COMMANDE EN LIGNE · PAIEMENT À LA LIVRAISON</div><header className="bw-header shell"><Link className="bw-brand" href="/">BEARDY <span>MEUBLE</span></Link><nav className="bw-nav"><Link href="/boutique">La boutique</Link><Link href="/favoris">Favoris</Link><Link href="/panier">Panier ↗</Link></nav></header><div className="bw-catalog shell"><div className="bw-breadcrumb"><Link href="/">Accueil</Link> / <Link href="/boutique">Boutique</Link> / {p.name}</div><section className="bw-detail"><div className="bw-detail-gallery"><div className="bw-detail-main"><img src={images[0]||'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=88'} alt={p.name}/></div>{images.slice(1,5).map((image:string,i:number)=><div className="bw-detail-thumb" key={image+i}><img src={image} alt={p.name+' — vue '+(i+2)} loading="lazy"/></div>)}</div><div className="bw-detail-copy"><p className="eyebrow">BEARDY MEUBLE · PIÈCE DE COLLECTION</p><h1>{p.name}</h1><div className="bw-detail-price">{Number(p.price_dzd||0).toLocaleString('fr-DZ')} DA</div>{p.short_description?<p>{p.short_description}</p>:null}{p.description?<p>{p.description}</p>:null}{specs.length?<div className="spec-list">{specs.map(([k,v])=><span className="spec-pill" key={k}>{k}: {String(v)}</span>)}</div>:null}<div className="notice">La disponibilité et les frais de livraison sont confirmés selon votre wilaya avant validation finale.</div><div className="bw-detail-actions"><AddToCartButton slug={p.slug}/><Link className="btn" href="/panier">Voir le panier ↗</Link></div><OrderForm productId={p.id} productName={p.name} price={Number(p.price_dzd||0)}/></div></section></div><footer className="bw-footer"><div className="shell bw-footer-inner"><Link className="bw-brand" href="/">BEARDY <span>MEUBLE</span></Link><span>Mobilier contemporain · Algérie</span><Link href="/boutique">Retour à la boutique ↗</Link></div></footer></main>;
+
+type Props = { params: Promise<{ slug: string }> };
+
+async function getProduct(slug: string) {
+  const { data } = await supabase.from('products')
+    .select('id,name,slug,price_dzd,images,description,short_description,specifications,stock_quantity,category_id')
+    .eq('slug', slug).eq('is_active', true).maybeSingle();
+  return data;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProduct(slug);
+  if (!product) return { title: 'Produit introuvable | BEARDY MEUBLE' };
+  return {
+    title: product.name + ' | BEARDY MEUBLE',
+    description: product.short_description || product.description?.slice(0, 155) || 'Découvrez ce produit chez BEARDY MEUBLE.',
+    openGraph: { title: product.name + ' | BEARDY MEUBLE', images: product.images?.[0] ? [product.images[0]] : [] },
+  };
+}
+
+export default async function ProductPage({ params }: Props) {
+  const { slug } = await params;
+  const product = await getProduct(slug);
+  if (!product) notFound();
+
+  const images = (product.images || []).filter((image: string) => typeof image === 'string' && image.trim());
+  const specs = product.specifications && typeof product.specifications === 'object'
+    ? Object.entries(product.specifications as Record<string, unknown>).filter(([, value]) => typeof value === 'string' || typeof value === 'number')
+    : [];
+
+  return <main className="bw-product-page">
+    <div className="announcement">BEARDY MEUBLE</div>
+    <header className="bw-header shell">
+      <Link className="bw-brand" href="/">BEARDY <span>MEUBLE</span></Link>
+      <nav className="bw-nav"><Link href="/boutique">La boutique</Link><Link href="/favoris">Favoris</Link><Link href="/panier">Panier ↗</Link></nav>
+    </header>
+    <div className="bw-catalog shell">
+      <div className="bw-breadcrumb"><Link href="/">Accueil</Link> / <Link href="/boutique">Boutique</Link> / {product.name}</div>
+      <section className="bw-detail">
+        <div className="bw-detail-gallery">
+          {images.length
+            ? <><div className="bw-detail-main"><img src={images[0]} alt={product.name} /></div>
+              {images.slice(1, 5).map((image: string, index: number) => <div className="bw-detail-thumb" key={image + index}><img src={image} alt={product.name + ' — vue ' + (index + 2)} loading="lazy" /></div>)}</>
+            : <div className="bw-detail-main bw-no-product-image" role="img" aria-label="Aucune photo fournie pour ce produit">Photo non disponible</div>}
+        </div>
+        <div className="bw-detail-copy">
+          <p className="eyebrow">BEARDY MEUBLE</p>
+          <h1>{product.name}</h1>
+          {Number(product.price_dzd) > 0 ? <div className="bw-detail-price">{Number(product.price_dzd).toLocaleString('fr-DZ')} DA</div> : null}
+          {product.short_description ? <p>{product.short_description}</p> : null}
+          {product.description ? <p>{product.description}</p> : null}
+          {specs.length ? <div className="spec-list">{specs.map(([key, value]) => <span className="spec-pill" key={key}>{key}: {String(value)}</span>)}</div> : null}
+          <div className="bw-detail-actions"><AddToCartButton slug={product.slug} /><Link className="btn" href="/panier">Voir le panier ↗</Link></div>
+          {Number(product.price_dzd) > 0 ? <OrderForm productId={product.id} productName={product.name} price={Number(product.price_dzd)} /> : <p className="notice">Contactez-nous pour connaître le prix de ce produit.</p>}
+        </div>
+      </section>
+    </div>
+    <footer className="bw-footer"><div className="shell bw-footer-inner"><Link className="bw-brand" href="/">BEARDY <span>MEUBLE</span></Link><span>BEARDY MEUBLE</span><Link href="/boutique">Retour à la boutique ↗</Link></div></footer>
+  </main>;
 }
