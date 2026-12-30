@@ -1,0 +1,63 @@
+{
+  "project": "BEARDY MEUBLE",
+  "reference": "Oakory furniture app screenshot uploaded by user: mobile home screen and category listing",
+  "goal": "Recreate the information architecture, spacing, card geometry, hierarchy and mobile shopping feel, while preserving BEARDY MEUBLE brand and current database.",
+  "brand": {
+    "name": "BEARDY MEUBLE",
+    "palette": "Existing BEARDY walnut, sand, cream and muted taupe tokens; do not import Oakory identity or its green palette.",
+    "logo": "Use existing approved BEARDY logo asset if available; otherwise retain the existing BEARDY wordmark without inventing a logo.",
+    "currency": "DZD / DA",
+    "language": "French first; Arabic RTL is a separate required phase and must mirror layout."
+  },
+  "layout": {
+    "baseViewport": "390px",
+    "maxWidth": "1120px",
+    "mobile": "single column; sticky header; horizontal category chips and product rail; fixed bottom navigation; floating cart appears only when cart has items.",
+    "tablet": "2-column hero composition where space permits; 3-column catalog grid.",
+    "desktop": "centered max-width layout; full top navigation; 4-column catalog grid."
+  },
+  "home": [
+    "Header with BEARDY wordmark and cart count",
+    "Search field with separate filter affordance",
+    "Horizontal category chips derived from database products/categories",
+    "Hero carousel uses real featured product photos and facts; auto advances every 5 seconds; swipe and dots",
+    "Popular products horizontal cards with image, favorite, name, price; hide unavailable data",
+    "Service strip only uses truthful generic actions; no unverified delivery/returns/warranty promises",
+    "Bottom navigation to implemented routes only"
+  ],
+  "productCard": {
+    "image": "1:1 object-fit cover, warm neutral surface",
+    "radius": 16,
+    "heart": "local device favorites",
+    "demo": "visible DEMO marker; never orderable or addable to cart",
+    "price": "database value only"
+  },
+  "interactions": {
+    "search": "GET /boutique?q=...",
+    "categoryChips": "filter homepage selection locally",
+    "hero": "5-second autoplay, touch swipe, dot selection",
+    "favorites": "localStorage beardy-favorites + beardy-favorites-updated",
+    "cart": "localStorage beardy-cart + beardy-cart-updated; real products only",
+    "reducedMotion": "CSS media query disables transitions and animation"
+  },
+  "constraints": [
+    "No invented product facts, ratings, stock, delivery, warranty or reviews.",
+    "Do not render fake service promises.",
+    "Demo products are clearly labelled and cannot be ordered.",
+    "Every visible link points to an existing route.",
+    "Preserve existing BEARDY Supabase schema and localStorage keys.",
+    "Do not apply any schema migration to an unknown Supabase project."
+  ],
+  "acceptance": [
+    "Home renders at 360px and 390px without horizontal overflow.",
+    "Search submits to /boutique.",
+    "Category chips update visible product selection.",
+    "Hero autoplay, swipe and dots work.",
+    "Favorite toggles persist after reload.",
+    "Demo cards cannot add to cart.",
+    "Real product add updates cart badge and floating cart.",
+    "Bottom navigation targets real routes.",
+    "Reduced-motion preference is respected.",
+    "Build and type-check pass."
+  ]
+}
