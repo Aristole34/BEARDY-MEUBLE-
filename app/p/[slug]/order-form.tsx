@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 type Rate = { wilaya: string; home_fee_dzd: number | null; stopdesk_fee_dzd: number | null; fee_dzd: number | null };
@@ -16,6 +16,7 @@ export default function OrderForm({ productId, productName, price, landingPageId
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [success, setSuccess] = useState(false);
+  const requestId = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -40,6 +41,11 @@ export default function OrderForm({ productId, productName, price, landingPageId
     setMessage('');
     setSuccess(false);
     const formData = new FormData(form);
+    if (!requestId.current) requestId.current = crypto.randomUUID();
+    const query = new URLSearchParams(window.location.search);
+    const utm = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']
+      .map((key) => [key, query.get(key) || ''])
+      .filter(([, value]) => Boolean(value)));
     const payload = {
       productId,
       landingPageId: landingPageId || null,
@@ -50,7 +56,10 @@ export default function OrderForm({ productId, productName, price, landingPageId
       address: formData.get('address'),
       notes: formData.get('notes'),
       quantity,
-      deliveryMethod
+      deliveryMethod,
+      website: formData.get('website'),
+      requestId: requestId.current,
+      utm
     };
 
     try {
@@ -63,6 +72,7 @@ export default function OrderForm({ productId, productName, price, landingPageId
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Impossible d’envoyer la commande.');
       setSuccess(true);
+      requestId.current = null;
       setMessage('Demande reçue · Commande N° ' + result.orderNumber + '. Notre équipe vous contactera pour confirmer.');
       form.reset();
       setWilaya('');
@@ -75,10 +85,11 @@ export default function OrderForm({ productId, productName, price, landingPageId
   }
 
   return <form className="form" onSubmit={submit}>
+    <div aria-hidden="true" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)' }}><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
     <h3>Commander cette pièce</h3>
     <div className="form-grid">
       <label className="field-label">Nom et prénom<input className="field" name="fullName" placeholder="Votre nom complet" required minLength={2} maxLength={100} autoComplete="name" /></label>
-      <label className="field-label">Téléphone<input className="field" name="phone" placeholder="05 / 06 / 07…" required inputMode="tel" pattern="[0-9+ ()-]{8,20}" autoComplete="tel" /></label>
+      <label className="field-label">Téléphone<input className="field" name="phone" placeholder="05XXXXXXXX" required inputMode="numeric" pattern="0[567][0-9]{8}" minLength={10} maxLength={10} autoComplete="tel" /></label>
     </div>
     <div className="form-grid">
       <label className="field-label">Wilaya
