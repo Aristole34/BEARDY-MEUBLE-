@@ -790,3 +790,33 @@ html{scroll-behavior:smooth}
  .mp-editorial-hero-visual img,.mp-scandi-banner-visual img{animation:none!important}
  .mp-collection-image img,.mp-interior-card img,.mp-editorial-product-media img,.mp-material-swatch img{animation:none!important;transform:none!important;filter:none!important}
 }
+
+
+/* MP LIQUID TOUCH — soft glass-water ripple on every tap/click */
+.mp-liquid-ripple{
+  position:fixed;z-index:20000;width:104px;height:104px;margin:-52px 0 0 -52px;
+  border-radius:50%;pointer-events:none;transform:scale(.12);
+  opacity:0;mix-blend-mode:soft-light;
+  background:radial-gradient(circle,rgba(255,255,255,.34) 0 7%,rgba(183,195,151,.18) 8% 19%,rgba(255,255,255,.12) 20% 22%,transparent 23% 100%);
+  border:1px solid rgba(255,255,255,.48);
+  box-shadow:inset 0 0 16px rgba(255,255,255,.24),0 0 22px rgba(111,127,78,.12);
+  animation:mp-liquid-spread .92s cubic-bezier(.16,.78,.25,1) forwards;
+}
+.mp-liquid-ripple:before,.mp-liquid-ripple:after{
+  content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.46);
+  border-radius:50%;transform:scale(.42);opacity:.8;
+}
+.mp-liquid-ripple:before{animation:mp-liquid-ring .86s cubic-bezier(.12,.72,.2,1) forwards}
+.mp-liquid-ripple:after{inset:20px;border-color:rgba(116,132,82,.24);animation:mp-liquid-ring .86s .08s cubic-bezier(.12,.72,.2,1) forwards}
+@keyframes mp-liquid-spread{
+  0%{opacity:0;transform:scale(.12) rotate(-12deg);filter:blur(2px)}
+  16%{opacity:.9}
+  55%{opacity:.55;transform:scale(1.08) rotate(5deg);filter:blur(0)}
+  100%{opacity:0;transform:scale(1.42) rotate(0);filter:blur(2px)}
+}
+@keyframes mp-liquid-ring{
+  0%{transform:scale(.38);opacity:.8}
+  70%{opacity:.34}
+  100%{transform:scale(1.08);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.mp-liquid-ripple{animation:none!important;display:none!important}}
