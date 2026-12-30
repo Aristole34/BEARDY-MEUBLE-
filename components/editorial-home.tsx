@@ -68,7 +68,7 @@ function ProductCard({ product }: { product: Product }) {
   }
 
   return (
-    <article className="mp-editorial-product">
+    <article className="mp-editorial-product mp-tilt-card" onPointerMove={(event) => { if (event.pointerType === "touch") return; const rect = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - .5; const y = (event.clientY - rect.top) / rect.height - .5; event.currentTarget.style.setProperty("--mp-tilt-x", `${(y * -4).toFixed(2)}deg`); event.currentTarget.style.setProperty("--mp-tilt-y", `${(x * 5).toFixed(2)}deg`); }} onPointerLeave={(event) => { event.currentTarget.style.setProperty("--mp-tilt-x", "0deg"); event.currentTarget.style.setProperty("--mp-tilt-y", "0deg"); }}>
       <div className="mp-editorial-product-media">
         <Link href={"/p/" + product.slug} aria-label={"Voir " + product.name}>
           {product.image && !imageFailed ? (
