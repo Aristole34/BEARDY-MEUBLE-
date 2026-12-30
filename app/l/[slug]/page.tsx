@@ -1,13 +1,68 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
-import {supabase} from '@/lib/supabase';
+import { notFound } from 'next/navigation';
+import { supabase } from '@/lib/supabase';
 import OrderForm from '@/app/p/[slug]/order-form';
 import LandingTracker from './tracker';
 import LandingCTA from './cta';
-type Props={params:Promise<{slug:string}>};
-async function getPage(slug:string){const{data}=await supabase.from('landing_pages').select('id,slug,status,headline,subheadline,body,cta_text,hero_image_url,accent_color,background_color,layout_style,show_price,show_delivery_note,products!inner(id,name,slug,price_dzd,images,is_active,short_description,description)').eq('slug',slug).eq('status','published').maybeSingle();return data}
-export async function generateMetadata({params}:Props):Promise<Metadata>{const{slug}=await params;const p=await getPage(slug);if(!p)return{title:'Page introuvable | Beardy Wood'};const product=p.products as unknown as {name:string;images:string[];short_description:string|null};return{title:p.headline+' | Beardy Wood',description:p.subheadline||product.short_description||'Découvrez Beardy Wood.',openGraph:{title:p.headline+' | Beardy Wood',description:p.subheadline||'',images:p.hero_image_url?[p.hero_image_url]:(product.images?.[0]?[product.images[0]]:[])}}}
-export default async function LandingPage({params}:Props){const{slug}=await params;const p=await getPage(slug);if(!p)notFound();const product=p.products as unknown as {id:string;name:string;price_dzd:number;images:string[]};const image=p.hero_image_url||product.images?.[0]||'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1600&q=88';const accent=p.accent_color||'#9a7658';const background=p.background_color||'#f4efe7';const minimal=p.layout_style==='minimal';return <main style={{minHeight:'100vh',background,color:'#29251f'}}><LandingTracker pageId={p.id}/><header style={{maxWidth:1240,margin:'auto',padding:'22px 5%',display:'flex',justifyContent:'space-between'}}><Link href="/" style={{fontWeight:800,letterSpacing:'.18em',color:'#29251f',textDecoration:'none'}}>BEARDY WOOD</Link><span style={{fontSize:12,color:'#6e665d'}}>COLLECTION · ALGÉRIE</span></header>
-<section style={{maxWidth:1240,margin:'auto',padding:'36px 5% 72px',display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,420px),1fr))',gap:48,alignItems:'center'}}><div style={{order:minimal?2:1}}><div style={{fontSize:11,letterSpacing:'.2em',color:accent,marginBottom:18}}>UNE PIÈCE BEARDY WOOD</div><h1 style={{fontFamily:'Georgia,serif',fontSize:'clamp(42px,6vw,76px)',fontWeight:500,lineHeight:1.04,margin:'0 0 22px'}}>{p.headline||product.name}</h1>{p.subheadline&&<p style={{fontSize:20,lineHeight:1.7,color:'#6b6258'}}>{p.subheadline}</p>}{p.body&&<p style={{fontSize:15,lineHeight:1.9,color:'#6b6258',whiteSpace:'pre-line'}}>{p.body}</p>}{p.show_price&&<div style={{fontSize:25,fontWeight:700,margin:'24px 0'}}>{Number(product.price_dzd||0).toLocaleString('fr-FR')} DA</div>}<LandingCTA pageId={p.id} label={p.cta_text||'Commander maintenant'} accent={accent}/>{p.show_delivery_note&&<p style={{fontSize:12,color:'#82786c',marginTop:18}}>Paiement à la livraison · Confirmation téléphonique · Livraison selon votre wilaya</p>}</div><div style={{order:minimal?1:2,borderRadius:26,overflow:'hidden',aspectRatio:'4/5',background:'#e7dfd3',boxShadow:'0 30px 70px rgba(60,45,30,.12)'}}><img src={image} alt={product.name} style={{width:'100%',height:'100%',objectFit:'cover',display:'block'}}/></div></section>
-<section id="order" style={{background:'#fff',padding:'72px 5%'}}><div style={{maxWidth:760,margin:'auto'}}><div style={{textAlign:'center',marginBottom:32}}><div style={{fontSize:11,letterSpacing:'.18em',color:accent}}>COMMANDE EN LIGNE</div><h2 style={{fontFamily:'Georgia,serif',fontSize:38,fontWeight:500,margin:'12px 0'}}>احجز قطعتك الآن</h2><p style={{color:'#756d63'}}>أدخل معلوماتك وسنتصل بك لتأكيد الطلب والتوصيل.</p></div><OrderForm productId={product.id} productName={product.name} price={Number(product.price_dzd||0)} landingPageId={p.id}/></div></section><footer style={{padding:'26px 5%',textAlign:'center',fontSize:12,color:'#8a8177'}}>© {new Date().getFullYear()} BEARDY WOOD · Mobilier & décoration</footer></main>}
+import LandingGallery from './gallery';
+
+type Props = { params: Promise<{ slug: string }> };
+type Product = {
+  id: string; name: string; slug: string; price_dzd: number | null;
+  images: string[] | null; is_active: boolean; short_description: string | null;
+  description: string | null; specifications: Record<string, unknown> | null;
+};
+async function getPage(slug: string) {
+  const { data } = await supabase.from('landing_pages')
+    .select('id,slug,status,headline,subheadline,body,cta_text,hero_image_url,accent_color,background_color,layout_style,show_price,show_delivery_note,products!inner(id,name,slug,price_dzd,images,is_active,short_description,description,specifications)')
+    .eq('slug', slug).eq('status', 'published').maybeSingle();
+  return data;
+}
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params; const page = await getPage(slug);
+  if (!page) return { title: 'Page introuvable | BEARDY MEUBLE' };
+  const product = page.products as unknown as Product;
+  const title = page.headline || product.name;
+  const description = page.subheadline || product.short_description || 'Découvrez ce meuble chez BEARDY MEUBLE.';
+  const image = page.hero_image_url || product.images?.[0];
+  return { title: title + ' | BEARDY MEUBLE', description, openGraph: { title, description, images: image ? [image] : [] } };
+}
+const money = (value: number) => new Intl.NumberFormat('fr-DZ', { maximumFractionDigits: 0 }).format(value) + ' DA';
+export default async function LandingPage({ params }: Props) {
+  const { slug } = await params; const page = await getPage(slug); if (!page) notFound();
+  const product = page.products as unknown as Product;
+  if (!product?.is_active) notFound();
+  const images = [...new Set([page.hero_image_url, ...(product.images || [])].filter((x): x is string => Boolean(x && x.trim())))];
+  const specs = product.specifications && typeof product.specifications === 'object'
+    ? Object.entries(product.specifications).filter(([, value]) => (typeof value === 'string' || typeof value === 'number') && String(value).trim())
+    : [];
+  const accent = page.accent_color || '#50634e';
+  const background = page.background_color || '#f5f2eb';
+  const headline = page.headline || product.name;
+  const subheadline = page.subheadline || product.short_description || 'Découvrez les détails de ce modèle et demandez votre commande en quelques instants.';
+  const body = page.body || product.description || '';
+  return <main className="dz-landing" style={{ '--dz-accent': accent, '--dz-paper': background } as React.CSSProperties}>
+    <LandingTracker pageId={page.id} />
+    <header className="dz-lp-header"><Link href="/" className="dz-lp-brand">BEARDY <span>MEUBLE</span></Link><span>Mobilier · Algérie</span><Link className="dz-lp-header-link" href="/boutique">Toute la boutique ↗</Link></header>
+    <section className="dz-lp-hero">
+      <div className="dz-lp-copy">
+        <span className="dz-lp-kicker">SÉLECTION BEARDY MEUBLE</span>
+        <h1>{headline}</h1>
+        <p className="dz-lp-subtitle">{subheadline}</p>
+        {page.show_price && Number(product.price_dzd) > 0 ? <div className="dz-lp-price">{money(Number(product.price_dzd))}<small>Prix affiché</small></div> : null}
+        <div className="dz-lp-actions"><LandingCTA pageId={page.id} label={page.cta_text || 'Commander maintenant'} accent={accent}/><a className="dz-lp-secondary" href="#details">Voir les détails <span>↓</span></a></div>
+        <div className="dz-lp-local"><span>🇩🇿</span><span>Commande en Algérie</span><i/> <span>Formulaire rapide</span></div>
+      </div>
+      <LandingGallery images={images} productName={product.name}/>
+    </section>
+    <section className="dz-lp-details" id="details">
+      <div className="dz-lp-section-intro"><span className="dz-lp-kicker">LE PRODUIT</span><h2>Les détails qui comptent.</h2>{body ? <p>{body}</p> : <p>Retrouvez les informations disponibles sur ce modèle avant de passer votre commande.</p>}</div>
+      {specs.length ? <div className="dz-lp-specs">{specs.map(([key, value]) => <div className="dz-lp-spec" key={key}><span>{key.replace(/[_-]/g, ' ')}</span><strong>{String(value)}</strong></div>)}</div> : null}
+      <div className="dz-lp-info-cards"><article><span>01</span><h3>Choisissez votre modèle</h3><p>Consultez les photos et les informations affichées sur cette page.</p></article><article><span>02</span><h3>Envoyez votre demande</h3><p>Indiquez votre téléphone et votre adresse de livraison en Algérie.</p></article><article><span>03</span><h3>Confirmez les détails</h3><p>Notre équipe vous contacte pour confirmer la commande et les frais applicables.</p></article></div>
+    </section>
+    <section className="dz-lp-order" id="order"><div className="dz-lp-order-inner"><div className="dz-lp-order-heading"><span className="dz-lp-kicker">BEARDY MEUBLE · ALGÉRIE</span><h2>اطلب منتجك الآن</h2><p>أدخل معلوماتك، وسنتواصل معك لتأكيد الطلب وتفاصيل التوصيل.</p><div className="dz-lp-order-product">{images[0] ? <img src={images[0]} alt={product.name}/> : null}<div><strong>{product.name}</strong>{page.show_price && Number(product.price_dzd) > 0 ? <span>{money(Number(product.price_dzd))}</span> : null}</div></div></div><OrderForm productId={product.id} productName={product.name} price={Number(product.price_dzd || 0)} landingPageId={page.id}/></div></section>
+    <footer className="dz-lp-footer"><Link href="/" className="dz-lp-brand">BEARDY <span>MEUBLE</span></Link><span>Mobilier contemporain · Algérie</span><Link href="/boutique">Découvrir la boutique ↗</Link></footer>
+    <a className="dz-lp-sticky" href="#order"><span>اطلب الآن</span><strong>{page.show_price && Number(product.price_dzd) > 0 ? money(Number(product.price_dzd)) : 'Commander'}</strong><b>↗</b></a>
+  </main>;
+}
