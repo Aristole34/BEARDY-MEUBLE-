@@ -36,7 +36,8 @@ export default function EditorialHome({products}:{products:Product[]}){
  const categories=useMemo(()=>["Tout",...Array.from(new Set(products.map(p=>p.category).filter(Boolean)))],[products]);
  const filtered=useMemo(()=>products.filter(p=>(category==="Tout"||p.category===category)&&(!query||p.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))),[products,category,query]);
  const featured=useMemo(()=>{const list=products.filter(p=>p.image&&p.price>0);const picks=list.filter(p=>p.featured);return(picks.length?picks:list).slice(0,5)},[products]);
- const current=featured[slide]||featured[0];\n useEffect(()=>{setHeroImageFailed(false)},[current?.slug]);
+ const current=featured[slide]||featured[0];
+ useEffect(()=>{setHeroImageFailed(false)},[current?.slug]);
  const popular=useMemo(()=>filtered.filter(p=>p.image&&p.price>0).slice(0,10),[filtered]);
  useEffect(()=>{if(featured.length<2)return;const id=window.setInterval(()=>setSlide(v=>(v+1)%featured.length),5000);return()=>window.clearInterval(id)},[featured.length]);
  useEffect(()=>{const refresh=()=>setCartCount(readCart().reduce((s,x)=>s+Number(x.quantity||0),0));refresh();window.addEventListener("beardy-cart-updated",refresh);window.addEventListener("storage",refresh);return()=>{window.removeEventListener("beardy-cart-updated",refresh);window.removeEventListener("storage",refresh)}},[]);
