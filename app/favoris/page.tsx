@@ -1,0 +1,1 @@
+import FavoritesPage from '@/components/favorites-page';export const metadata={title:'Favoris | Beardy Meuble'};export default function Page(){return <FavoritesPage/>}
