@@ -1,26 +1,12 @@
-import Link from 'next/link';
-import {supabase} from '@/lib/supabase';
-import ProductCard from '@/components/product-card';
-import DarisStyleHero from '@/components/daris-style-hero';
+import { supabase } from '@/lib/supabase';
+import EditorialHome from '@/components/editorial-home';
 export const revalidate=60;
 export default async function Home(){
- const [{data:categories},{data:products}]=await Promise.all([
+ const [{data:categories},{data:rows}]=await Promise.all([
   supabase.from('categories').select('id,name,slug').eq('is_active',true).order('sort_order'),
   supabase.from('products').select('id,name,slug,price_dzd,images,short_description,is_featured,category_id,stock_quantity').eq('is_active',true).order('created_at',{ascending:false}).limit(100)
  ]);
- const all=products||[];
- const heroProducts=all.filter(p=>p.images?.[0]).slice(0,4);
- const money=(n:number)=>Number(n||0).toLocaleString('fr-DZ')+' DA';
- const categoryNames=['Chaises de bureau','Ensembles de bureau','Tables de réunion','Fauteuils de direction','Rangements & armoires','Mobilier d’accueil','Nos nouveautés','Nos meilleures ventes'];
- return <main className="bm-site">
-  <div className="bm-topline"><div className="bm-wrap bm-topline-inner"><span>Mobilier & aménagement · Algérie</span><span>Conseil · Devis · Livraison selon wilaya</span><span>Contactez notre équipe</span></div></div>
-  <header className="bm-header bm-wrap"><Link className="bm-logo" href="/"><span>BEARDY</span><small>MEUBLE</small></Link><div className="bm-header-copy"><strong>BEARDY MEUBLE</strong><span>Mobilier, confort & aménagement</span></div><div className="bm-head-actions"><Link href="/boutique">⌕ <span>Recherche</span></Link><Link href="/favoris">♡ <span>Favoris</span></Link><Link href="/panier">♧ <span>Panier</span></Link></div></header>
-  <nav className="bm-mainnav"><div className="bm-wrap bm-mainnav-inner"><Link href="/">Accueil</Link><Link href="/boutique">Nos produits</Link>{(categories||[]).slice(0,6).map(c=><Link key={c.id} href={'/boutique?category='+encodeURIComponent(c.slug)}>{c.name}</Link>)}<Link href="#about">À propos</Link><Link href="#contact">Contact</Link></div></nav>
-  <DarisStyleHero products={heroProducts.map(p=>({name:p.name,image:p.images?.[0]||'',slug:p.slug,price:Number(p.price_dzd||0)}))}/>
-  <section className="bm-about bm-wrap" id="about"><div className="bm-about-image">{all[0]?.images?.[0]?<img src={all[0].images[0]} alt="Mobilier Beardy Meuble"/>:<div className="bm-image-placeholder">BEARDY MEUBLE</div>}</div><div className="bm-about-copy"><span className="bm-kicker">À PROPOS DE NOUS</span><h1>BEARDY <em>MEUBLE</em></h1><h3>Le mobilier pensé pour vos espaces.</h3><p>BEARDY MEUBLE vous propose une sélection de mobilier pour aménager vos espaces de vie et de travail. Découvrez des modèles alliant esthétique, confort et fonctionnalité, avec un accompagnement personnalisé pour choisir les pièces adaptées à vos besoins.</p><p>Explorez nos collections, consultez les détails de chaque produit et contactez notre équipe pour obtenir des informations, un devis ou confirmer votre commande.</p><Link className="bm-more" href="/boutique">Lire la suite <span>↗</span></Link></div></section>
-  <section className="bm-categories"><div className="bm-wrap"><div className="bm-heading"><span className="bm-kicker">DÉCOUVREZ NOTRE SÉLECTION</span><h2>NOS <em>PRODUITS</em></h2><p>Découvrez nos différentes catégories de mobilier.</p></div><div className="bm-category-grid">{(categories||[]).slice(0,8).map((cat,i)=>{const p=all.find(x=>x.category_id===cat.id);return <Link className="bm-category-card" key={cat.id} href={'/boutique?category='+encodeURIComponent(cat.slug)}><div className="bm-category-photo">{p?.images?.[0]?<img src={p.images[0]} alt={cat.name} loading="lazy"/>:<div className="bm-image-placeholder">BEARDY</div>}<span>0{i+1}</span></div><h3>{cat.name}</h3><small>Découvrir la collection ↗</small></Link>})}</div></div></section>
-  <section className="bm-products bm-wrap"><div className="bm-heading"><span className="bm-kicker">LES PIÈCES DU MOMENT</span><h2>NOS <em>ARTICLES</em></h2><p>Une sélection de produits disponibles chez BEARDY MEUBLE.</p></div>{(categories||[]).slice(0,6).map(cat=>{const rows=all.filter(p=>p.category_id===cat.id).slice(0,4);if(!rows.length)return null;return <section className="bm-product-group" key={cat.id}><div className="bm-group-title"><h3>{cat.name}</h3><Link href={'/boutique?category='+encodeURIComponent(cat.slug)}>Voir toute la catégorie ↗</Link></div><div className="bw-products-grid">{rows.map(p=><ProductCard key={p.id} product={{id:p.id,name:p.name,slug:p.slug,price:Number(p.price_dzd||0),image:p.images?.[0]||'',description:p.short_description||'',stock:Number(p.stock_quantity||0)}}/>)}</div></section>})}{!all.length?<div className="bm-empty">Les produits seront bientôt disponibles.</div>:null}<div className="bm-all-products"><Link className="bm-more" href="/boutique">Voir tous nos produits ↗</Link></div></section>
-  <section className="bm-contact" id="contact"><div className="bm-wrap bm-contact-inner"><div><span className="bm-kicker">BESOIN D’INFORMATIONS ?</span><h2>Parlons de votre <em>projet.</em></h2><p>Notre équipe vous accompagne dans le choix de votre mobilier.</p></div><div className="bm-contact-actions"><Link href="/boutique">Parcourir le catalogue ↗</Link><Link href="/panier">Envoyer une demande ↗</Link></div></div></section>
-  <footer className="bm-footer"><div className="bm-wrap bm-footer-grid"><div><Link className="bm-logo" href="/"><span>BEARDY</span><small>MEUBLE</small></Link><p>Mobilier & aménagement en Algérie.</p></div><div><b>Navigation</b><Link href="/">Accueil</Link><Link href="/boutique">Nos produits</Link><Link href="/favoris">Favoris</Link><Link href="/panier">Panier</Link></div><div><b>Informations</b><a href="#about">À propos</a><a href="#contact">Contact</a><Link href="/admin">Administration</Link></div><div><b>BEARDY MEUBLE</b><p>Conseil · Devis · Commande</p><p>Livraison selon les wilayas disponibles.</p></div></div><div className="bm-wrap bm-footer-bottom">© {new Date().getFullYear()} BEARDY MEUBLE · Tous droits réservés.</div></footer>
- </main>
+ const categoryById=new Map((categories||[]).map(c=>[c.id,c.name]));
+ const products=(rows||[]).map(p=>({slug:p.slug,name:p.name,category:categoryById.get(p.category_id)||'Mobilier',price:Number(p.price_dzd||0),image:p.images?.[0]||'',featured:Boolean(p.is_featured)}));
+ return <main className="bm-site"><EditorialHome products={products}/></main>;
 }
