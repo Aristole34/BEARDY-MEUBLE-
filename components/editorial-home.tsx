@@ -213,7 +213,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
           <div className="mp-editorial-hero-visual">
             {featured[0] ? <ImagePanel product={featured[0]} className="mp-hero-product-image" /> : <div className="mp-editorial-image-fallback mp-hero-product-image">MP</div>}
             <div className="mp-hero-image-caption"><span>PIÈCE À DÉCOUVRIR</span><strong>{featured[0]?.name || "Collection MP"}</strong></div>
-            <span className="mp-hero-stamp">bw.<br />/ 2026</span>
+            <span className="mp-hero-stamp">MP<br />/ 2026</span>
           </div>
         </section>
 
