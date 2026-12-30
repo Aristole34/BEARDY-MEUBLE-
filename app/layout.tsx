@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://beardy-wood.vercel.app'),
-  title: { default: 'Beardy Wood Algeria — Mobilier & décoration', template: '%s | Beardy Wood Algeria' },
-  description: 'Découvrez l’univers Beardy Wood : mobilier, bois et aménagements en Algérie.',
-  applicationName: 'Beardy Wood Algeria',
+  metadataBase: new URL('https://mp-professionnel-meubles.vercel.app'),
+  title: { default: 'MP Professionnel Meubles — Mobilier professionnel', template: '%s | MP Professionnel Meubles' },
+  description: 'Découvrez MP Professionnel Meubles : mobilier professionnel et aménagements en Algérie.',
+  applicationName: 'MP Professionnel Meubles',
   openGraph: {
     type: 'website',
     locale: 'fr_DZ',
-    siteName: 'Beardy Wood Algeria',
-    title: 'Beardy Wood Algeria — Mobilier & décoration',
-    description: 'Mobilier, bois et aménagements en Algérie.'
+    siteName: 'MP Professionnel Meubles',
+    title: 'MP Professionnel Meubles — Mobilier professionnel',
+    description: 'Mobilier professionnel et aménagements en Algérie.'
   },
   robots: { index: true, follow: true }
 };
