@@ -208,7 +208,7 @@ export default function Admin() {
   const pendingOrders = orders.filter((order) => order.status === 'pending').length;
   const activeProducts = products.filter((product) => product.is_active).length;
   const confirmedRates = rates.filter((rate) => rate.is_active && rate.rate_status === 'confirmed').length;
-  const customerRows = Array.from(new Map(orders.map((order) => [order.phone, order])).values());
+  const customerRows = orders.filter((order, index) => orders.findIndex((item) => item.phone === order.phone) === index);
   const deliveredRevenue = orders.filter((order) => order.status === 'delivered').reduce((sum, order) => sum + Number(order.total_dzd || 0), 0);
   const pendingValue = orders.filter((order) => order.status === 'pending' || order.status === 'confirmed').reduce((sum, order) => sum + Number(order.total_dzd || 0), 0);
 
