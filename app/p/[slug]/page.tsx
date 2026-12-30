@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import OrderForm from './order-form';
 import AddToCartButton from '@/components/add-to-cart-button';
+import ProductGallery from '@/components/product-gallery';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -44,12 +45,7 @@ export default async function ProductPage({ params }: Props) {
     <div className="bw-catalog shell">
       <div className="bw-breadcrumb"><Link href="/">Accueil</Link> / <Link href="/boutique">Boutique</Link> / {product.name}</div>
       <section className="bw-detail">
-        <div className="bw-detail-gallery">
-          {images.length
-            ? <><div className="bw-detail-main"><img src={images[0]} alt={product.name} /></div>
-              {images.slice(1, 5).map((image: string, index: number) => <div className="bw-detail-thumb" key={image + index}><img src={image} alt={product.name + ' — vue ' + (index + 2)} loading="lazy" /></div>)}</>
-            : <div className="bw-detail-main bw-no-product-image" role="img" aria-label="Aucune photo fournie pour ce produit">Photo non disponible</div>}
-        </div>
+        <ProductGallery images={images} productName={product.name} />
         <div className="bw-detail-copy">
           <p className="eyebrow">MP PROFESSIONNEL MEUBLES</p>
           <h1>{product.name}</h1>
