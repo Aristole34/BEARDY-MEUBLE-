@@ -33,7 +33,7 @@ export default async function Home() {
         <div className="bw-hero-note"><span>01</span> DESIGN · CONFORT · FONCTIONNALITÉ</div>
       </div>
       <div className="bw-hero-visual">
-        <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=90" alt="Salon contemporain aux matières naturelles" />
+        <img src={all[0]?.images?.[0] || "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=90"} alt="Salon contemporain aux matières naturelles" />
         <div className="bw-hero-caption"><span>BEARDY COLLECTION</span><b>Des espaces à vivre.</b></div>
         <span className="bw-hero-index">ÉDITION 2026 / 01</span>
       </div>
@@ -68,7 +68,7 @@ export default async function Home() {
     </section>
 
     <section className="bw-story shell" id="univers">
-      <div className="bw-story-image"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=90" alt="Intérieur contemporain aux matières naturelles" loading="lazy"/></div>
+      <div className="bw-story-image"><img src={all[1]?.images?.[0] || all[0]?.images?.[0] || "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=90"} alt="Intérieur contemporain aux matières naturelles" loading="lazy"/></div>
       <div className="bw-story-copy"><p className="eyebrow">L'UNIVERS BEARDY MEUBLE</p><h2>Le beau se ressent dans chaque détail.</h2><p>Nous croyons qu'un meuble doit trouver naturellement sa place : une silhouette juste, une finition soignée et une vraie attention portée à l'usage.</p><p>Découvrez les pièces disponibles, comparez les détails et envoyez votre demande. Notre équipe vous accompagne jusqu'à la confirmation de votre commande.</p><Link className="btn light" href="/boutique">Explorer les pièces <span>↗</span></Link></div>
     </section>
 
