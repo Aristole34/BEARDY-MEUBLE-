@@ -81,7 +81,7 @@ function ProductCard({ product }: { product: Product }) {
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <span className="mp-editorial-image-fallback">bw.</span>
+            <span className="mp-editorial-image-fallback">MP</span>
           )}
         </Link>
         <button
@@ -171,8 +171,8 @@ export default function EditorialHome({ products }: { products: Product[] }) {
   return (
     <div className="mp-editorial">
       <header className="mp-editorial-header">
-        <Link href="/" className="mp-editorial-logo" aria-label="Beardy Wood, accueil">
-          <span className="bw-wordmark">bw.<small>BEARDY WOOD</small></span>
+        <Link href="/" className="mp-editorial-logo" aria-label="MP Professionnel Meubles, accueil">
+          <span className="bw-wordmark">MP<small>PROFESSIONNEL MEUBLES</small></span>
         </Link>
         <nav className="mp-editorial-nav" aria-label="Navigation principale">
           <a href="#collections">Collections</a>
@@ -204,15 +204,15 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       <main>
         <section className="mp-editorial-hero">
           <div className="mp-editorial-hero-copy">
-            <span className="mp-eyebrow">BEARDY WOOD · ALGÉRIE</span>
+            <span className="mp-eyebrow">MP PROFESSIONNEL MEUBLES · ALGÉRIE</span>
             <h1>Le bois<br /><em>à vivre.</em></h1>
             <p>Des meubles aux lignes franches, des matières expressives et un savoir-faire pensé pour accompagner vos espaces au quotidien.</p>
             <Link className="mp-pill-button" href="/boutique">Explorer la collection <span><ArrowUpRight size={16} /></span></Link>
             <div className="mp-hero-index"><span>01 — 03</span><span>Mobilier contemporain</span></div>
           </div>
           <div className="mp-editorial-hero-visual">
-            {featured[0] ? <ImagePanel product={featured[0]} className="mp-hero-product-image" /> : <div className="mp-editorial-image-fallback mp-hero-product-image">bw.</div>}
-            <div className="mp-hero-image-caption"><span>PIÈCE À DÉCOUVRIR</span><strong>{featured[0]?.name || "Collection Beardy Wood"}</strong></div>
+            {featured[0] ? <ImagePanel product={featured[0]} className="mp-hero-product-image" /> : <div className="mp-editorial-image-fallback mp-hero-product-image">MP</div>}
+            <div className="mp-hero-image-caption"><span>PIÈCE À DÉCOUVRIR</span><strong>{featured[0]?.name || "Collection MP"}</strong></div>
             <span className="mp-hero-stamp">bw.<br />/ 2026</span>
           </div>
         </section>
@@ -223,10 +223,10 @@ export default function EditorialHome({ products }: { products: Product[] }) {
             <h2>Le bois<br />prend <em>forme.</em></h2>
             <div>
               <p>Des formes équilibrées, des matières choisies et une attention portée aux détails. Découvrez notre univers mobilier et nos pièces pensées pour durer.</p>
-              <Link className="mp-outline-button" href="/boutique">Découvrir Beardy Wood <ArrowUpRight size={15} /></Link>
+              <Link className="mp-outline-button" href="/boutique">Découvrir MP <ArrowUpRight size={15} /></Link>
             </div>
           </div>
-          <span className="mp-about-watermark">bw.</span>
+          <span className="mp-about-watermark">MP</span>
         </section>
 
         <section className="mp-editorial-collections mp-editorial-wrap" id="collections">
@@ -281,7 +281,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
             ) : (
               <div className="mp-editorial-empty">Aucun produit dans cette catégorie pour le moment.</div>
             )}
-            <div className="mp-catalog-bottom"><span>UNE SÉLECTION À EXPLORER · BEARDY WOOD</span><Link className="mp-outline-button" href="/boutique">Voir le catalogue complet <ArrowUpRight size={15} /></Link></div>
+            <div className="mp-catalog-bottom"><span>UNE SÉLECTION À EXPLORER · MP</span><Link className="mp-outline-button" href="/boutique">Voir le catalogue complet <ArrowUpRight size={15} /></Link></div>
           </div>
         </section>
 
@@ -298,7 +298,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
               </Link>
             ))}
           </div>
-          <p className="mp-interior-note">BEARDY WOOD · Les visuels présentent les produits du catalogue.</p>
+          <p className="mp-interior-note">MP PROFESSIONNEL MEUBLES · Les visuels présentent les produits du catalogue.</p>
         </section>
 
         <section className="mp-editorial-contact">
@@ -313,11 +313,11 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       </main>
 
       <footer className="mp-editorial-footer mp-editorial-wrap">
-        <div className="mp-footer-brand"><span className="bw-wordmark">bw.<small>BEARDY WOOD</small></span><p>Mobilier & travail du bois<br />Algérie</p></div>
+        <div className="mp-footer-brand"><span className="bw-wordmark">MP<small>PROFESSIONNEL MEUBLES</small></span><p>Mobilier & travail du bois<br />Algérie</p></div>
         <div><span>EXPLORER</span><Link href="/boutique">Boutique</Link><a href="#collections">Collections</a><a href="#materials">Matériaux</a></div>
         <div><span>VOTRE COMPTE</span><Link href="/favoris">Favoris</Link><Link href="/panier">Panier</Link></div>
         <div><span>CONTACT</span>{phone ? <a href={"tel:" + phone}>Nous appeler</a> : <p>Contactez-nous via la boutique</p>}<Link href="/boutique">Nous découvrir <ArrowUpRight size={13} /></Link></div>
-        <div className="mp-footer-bottom"><span>© 2026 BEARDY WOOD</span><span>BOIS · MATIÈRE · SAVOIR-FAIRE</span></div>
+        <div className="mp-footer-bottom"><span>© 2026 MP PROFESSIONNEL MEUBLES</span><span>BOIS · MATIÈRE · SAVOIR-FAIRE</span></div>
       </footer>
     </div>
   );
