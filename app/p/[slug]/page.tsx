@@ -17,11 +17,11 @@ async function getProduct(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) return { title: 'Produit introuvable | BEARDY MEUBLE' };
+  if (!product) return { title: 'Produit introuvable | MP PROFESSIONNEL MEUBLES' };
   return {
-    title: product.name + ' | BEARDY MEUBLE',
-    description: product.short_description || product.description?.slice(0, 155) || 'Découvrez ce produit chez BEARDY MEUBLE.',
-    openGraph: { title: product.name + ' | BEARDY MEUBLE', images: product.images?.[0] ? [product.images[0]] : [] },
+    title: product.name + ' | MP PROFESSIONNEL MEUBLES',
+    description: product.short_description || product.description?.slice(0, 155) || 'Découvrez ce produit chez MP PROFESSIONNEL MEUBLES.',
+    openGraph: { title: product.name + ' | MP PROFESSIONNEL MEUBLES', images: product.images?.[0] ? [product.images[0]] : [] },
   };
 }
 
@@ -36,9 +36,9 @@ export default async function ProductPage({ params }: Props) {
     : [];
 
   return <main className="bw-product-page">
-    <div className="announcement">BEARDY MEUBLE</div>
+    <div className="announcement">MP PROFESSIONNEL MEUBLES</div>
     <header className="bw-header shell">
-      <Link className="bw-brand" href="/">BEARDY <span>MEUBLE</span></Link>
+      <Link className="bw-brand" href="/">MP <span>PROFESSIONNEL MEUBLES</span></Link>
       <nav className="bw-nav"><Link href="/boutique">La boutique</Link><Link href="/favoris">Favoris</Link><Link href="/panier">Panier ↗</Link></nav>
     </header>
     <div className="bw-catalog shell">
@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: Props) {
             : <div className="bw-detail-main bw-no-product-image" role="img" aria-label="Aucune photo fournie pour ce produit">Photo non disponible</div>}
         </div>
         <div className="bw-detail-copy">
-          <p className="eyebrow">BEARDY MEUBLE</p>
+          <p className="eyebrow">MP PROFESSIONNEL MEUBLES</p>
           <h1>{product.name}</h1>
           {Number(product.price_dzd) > 0 ? <div className="bw-detail-price">{Number(product.price_dzd).toLocaleString('fr-DZ')} DA</div> : null}
           {product.short_description ? <p>{product.short_description}</p> : null}
@@ -62,6 +62,6 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </section>
     </div>
-    <footer className="bw-footer"><div className="shell bw-footer-inner"><Link className="bw-brand" href="/">BEARDY <span>MEUBLE</span></Link><span>BEARDY MEUBLE</span><Link href="/boutique">Retour à la boutique ↗</Link></div></footer>
+    <footer className="bw-footer"><div className="shell bw-footer-inner"><Link className="bw-brand" href="/">MP <span>PROFESSIONNEL MEUBLES</span></Link><span>MP PROFESSIONNEL MEUBLES</span><Link href="/boutique">Retour à la boutique ↗</Link></div></footer>
   </main>;
 }
