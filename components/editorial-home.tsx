@@ -172,7 +172,8 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("mp-motion-visible");
-          observer.unobserve(entry.target);
+        } else {
+          entry.target.classList.remove("mp-motion-visible");
         }
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
@@ -187,8 +188,8 @@ export default function EditorialHome({ products }: { products: Product[] }) {
     const updateScroll = () => {
       const y = window.scrollY;
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const progress = Math.round((y / max) * 100);
-      if (Math.abs(progress - lastProgress) >= 1 || progress === 0) {
+      const progress = Math.min(100, Math.max(0, (y / max) * 100));
+      if (Math.abs(progress - lastProgress) >= 0.35 || progress === 0) {
         lastProgress = progress;
         setScrollProgress(progress);
       }
