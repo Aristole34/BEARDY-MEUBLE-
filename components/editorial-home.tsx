@@ -158,6 +158,26 @@ export default function EditorialHome({ products }: { products: Product[] }) {
   const phone = (process.env.NEXT_PUBLIC_BEARDY_PHONE || "").replace(/[^0-9+]/g, "");
 
   useEffect(() => {
+    const nodes = document.querySelectorAll<HTMLElement>(
+      ".mp-editorial-hero-copy, .mp-editorial-hero-visual, .mp-scandi-banner-copy, .mp-scandi-banner-visual, .mp-editorial-about, .mp-section-heading, .mp-collection-card, .mp-material-card, .mp-editorial-product, .mp-interior-card, .mp-editorial-contact"
+    );
+    nodes.forEach((node, index) => {
+      node.classList.add("mp-motion-reveal");
+      node.style.setProperty("--mp-reveal-delay", `${Math.min(index % 4, 3) * 85}ms`);
+    });
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("mp-motion-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     const refresh = () => setCartCount(readCart().reduce((sum, line) => sum + Number(line.quantity || 0), 0));
     refresh();
     window.addEventListener("beardy-cart-updated", refresh);
