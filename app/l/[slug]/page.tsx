@@ -11,12 +11,12 @@ import LandingGallery from './gallery';
 type Props = { params: Promise<{ slug: string }> };
 type Product = {
   id: string; name: string; slug: string; price_dzd: number | null;
-  images: string[] | null; is_active: boolean; short_description: string | null;
+  images: string[] | null; is_active: boolean; storefront_visible: boolean; short_description: string | null;
   description: string | null; specifications: Record<string, unknown> | null;
 };
 async function getPage(slug: string) {
   const { data } = await supabase.from('landing_pages')
-    .select('id,slug,status,headline,subheadline,body,cta_text,hero_image_url,accent_color,background_color,layout_style,show_price,show_delivery_note,products!inner(id,name,slug,price_dzd,images,is_active,short_description,description,specifications)')
+    .select('id,slug,status,headline,subheadline,body,cta_text,hero_image_url,accent_color,background_color,layout_style,show_price,show_delivery_note,products!inner(id,name,slug,price_dzd,images,is_active,storefront_visible,short_description,description,specifications)')
     .eq('slug', slug).eq('status', 'published').maybeSingle();
   return data;
 }
