@@ -171,7 +171,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
   return (
     <div className="mp-editorial">
       <header className="mp-editorial-header">
-        <Link href="/" className="mp-editorial-logo" aria-label="MP Professionnel Meubles, accueil">
+        <Link href="/" className="mp-editorial-logo" aria-label="Meuble Professionnel, accueil">
           <span className="bw-wordmark">MP<small>PROFESSIONNEL MEUBLES</small></span>
         </Link>
         <nav className="mp-editorial-nav" aria-label="Navigation principale">
@@ -204,7 +204,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       <main>
         <section className="mp-editorial-hero">
           <div className="mp-editorial-hero-copy">
-            <span className="mp-eyebrow">MP PROFESSIONNEL MEUBLES · ALGÉRIE</span>
+            <span className="mp-eyebrow">MEUBLE PROFESSIONNEL · ALGÉRIE</span>
             <h1>Le mobilier<br /><em>à vivre.</em></h1>
             <p>Des meubles aux lignes franches, des matières expressives et un savoir-faire pensé pour accompagner vos espaces au quotidien.</p>
             <Link className="mp-pill-button" href="/boutique">Explorer la collection <span><ArrowUpRight size={16} /></span></Link>
@@ -312,7 +312,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
               </Link>
             ))}
           </div>
-          <p className="mp-interior-note">MP PROFESSIONNEL MEUBLES · Les visuels présentent les produits du catalogue.</p>
+          <p className="mp-interior-note">MEUBLE PROFESSIONNEL · Les visuels présentent les produits du catalogue.</p>
         </section>
 
         <section className="mp-editorial-contact">
@@ -331,7 +331,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
         <div><span>EXPLORER</span><Link href="/boutique">Boutique</Link><a href="#collections">Collections</a><a href="#materials">Matériaux</a></div>
         <div><span>VOTRE COMPTE</span><Link href="/favoris">Favoris</Link><Link href="/panier">Panier</Link></div>
         <div><span>CONTACT</span>{phone ? <a href={"tel:" + phone}>Nous appeler</a> : <p>Contactez-nous via la boutique</p>}<Link href="/boutique">Nous découvrir <ArrowUpRight size={13} /></Link></div>
-        <div className="mp-footer-bottom"><span>© 2026 MP PROFESSIONNEL MEUBLES</span><span>MOBILIER · DESIGN · CONFORT</span></div>
+        <div className="mp-footer-bottom"><span>© 2026 MEUBLE PROFESSIONNEL</span><span>MOBILIER · DESIGN · CONFORT</span></div>
       </footer>
     </div>
   );
