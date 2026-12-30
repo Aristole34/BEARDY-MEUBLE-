@@ -4,14 +4,14 @@ import { MobileBottomNav } from '@/components/store-header';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://mp-professionnel-meubles.vercel.app'),
-  title: { default: 'MP Professionnel Meubles — Mobilier professionnel', template: '%s | MP Professionnel Meubles' },
-  description: 'Découvrez MP Professionnel Meubles : mobilier professionnel et aménagements en Algérie.',
-  applicationName: 'MP Professionnel Meubles',
+  title: { default: 'Meuble Professionnel — Mobilier professionnel', template: '%s | Meuble Professionnel' },
+  description: 'Découvrez Meuble Professionnel : mobilier professionnel et aménagements en Algérie.',
+  applicationName: 'Meuble Professionnel',
   openGraph: {
     type: 'website',
     locale: 'fr_DZ',
-    siteName: 'MP Professionnel Meubles',
-    title: 'MP Professionnel Meubles — Mobilier professionnel',
+    siteName: 'Meuble Professionnel',
+    title: 'Meuble Professionnel — Mobilier professionnel',
     description: 'Mobilier professionnel et aménagements en Algérie.'
   },
   robots: { index: true, follow: true }
