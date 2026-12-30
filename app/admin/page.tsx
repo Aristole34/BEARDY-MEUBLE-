@@ -131,7 +131,7 @@ export default function Admin() {
       : await supabase.from('products').insert(values);
     if (result.error) notify('Enregistrement impossible : ' + result.error.message, 'error');
     else {
-      notify(editingId ? 'Produit modifié.' : 'Produit ajouté. Sa page produit est disponible.');
+      notify(editingId ? 'Produit modifié.' : 'Produit ajouté. Vérifiez les informations puis activez « Données vérifiées » pour le rendre public.');
       setForm(emptyForm);
       setEditingId(null);
       await loadData();
@@ -153,7 +153,7 @@ export default function Admin() {
   }
 
   async function copyLink(slug: string) {
-    const url = window.location.origin + '/p/' + slug;
+    const url = window.location.origin + '/l/' + slug;
     try { await navigator.clipboard.writeText(url); notify('Lien copié : ' + url); }
     catch { notify(url, 'success'); }
   }
@@ -206,7 +206,7 @@ export default function Admin() {
   </main>;
 
   const pendingOrders = orders.filter((order) => order.status === 'pending').length;
-  const activeProducts = products.filter((product) => product.is_active).length;
+  const activeProducts = products.filter((product) => product.is_active && product.storefront_visible).length;
   const confirmedRates = rates.filter((rate) => rate.is_active && rate.rate_status === 'confirmed').length;
   const customerRows = orders.filter((order, index) => orders.findIndex((item) => item.phone === order.phone) === index);
   const deliveredRevenue = orders.filter((order) => order.status === 'delivered').reduce((sum, order) => sum + Number(order.total_dzd || 0), 0);
