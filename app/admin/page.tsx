@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 type Product = {
-  id: string; name: string; slug: string; price_dzd: number; is_active: boolean;
+  id: string; name: string; slug: string; price_dzd: number; is_active: boolean; storefront_visible: boolean;
   short_description: string | null; description: string | null; images: string[]; stock_quantity: number;
   category_id: string | null; is_featured: boolean; sku: string | null;
 };
@@ -22,7 +22,7 @@ type Rate = {
 const money = (value: number) => Number(value || 0).toLocaleString('fr-FR') + ' DA';
 const emptyForm = {
   name: '', slug: '', price: '', sku: '', category_id: '', stock_quantity: '0',
-  short_description: '', description: '', images: '', is_featured: false, is_active: true
+  short_description: '', description: '', images: '', is_featured: false, is_active: true, storefront_visible: false
 };
 const statusLabels: Record<string, string> = {
   pending: 'En attente', confirmed: 'Confirmée', preparing: 'En préparation',
@@ -54,7 +54,7 @@ export default function Admin() {
   const loadData = useCallback(async () => {
     setLoading(true);
     const [{ data: p, error: pe }, { data: c, error: ce }, { data: o, error: oe }, { data: r, error: re }] = await Promise.all([
-      supabase.from('products').select('id,name,slug,price_dzd,is_active,short_description,description,images,stock_quantity,category_id,is_featured,sku').order('created_at', { ascending: false }),
+      supabase.from('products').select('id,name,slug,price_dzd,is_active,storefront_visible,short_description,description,images,stock_quantity,category_id,is_featured,sku').order('created_at', { ascending: false }),
       supabase.from('categories').select('id,name,slug,is_active').order('sort_order'),
       supabase.from('orders').select('id,order_number,customer_name,phone,wilaya,commune,delivery_address,total_dzd,status,created_at,order_items(product_name,quantity)').order('created_at', { ascending: false }).limit(100),
       supabase.from('delivery_rates').select('id,wilaya,fee_dzd,home_fee_dzd,stopdesk_fee_dzd,rate_status,is_active,source_note').order('wilaya')
@@ -104,7 +104,7 @@ export default function Admin() {
       name: product.name, slug: product.slug, price: String(product.price_dzd), sku: product.sku || '',
       category_id: product.category_id || '', stock_quantity: String(product.stock_quantity ?? 0),
       short_description: product.short_description || '', description: product.description || '',
-      images: (product.images || []).join('\n'), is_featured: product.is_featured, is_active: product.is_active
+      images: (product.images || []).join('\n'), is_featured: product.is_featured, is_active: product.is_active, storefront_visible: product.storefront_visible
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -123,7 +123,7 @@ export default function Admin() {
       category_id: form.category_id || null, stock_quantity: stock,
       short_description: form.short_description.trim() || null, description: form.description.trim() || null,
       images: form.images.split('\n').map((item) => item.trim()).filter(Boolean),
-      is_featured: form.is_featured, is_active: form.is_active, updated_at: new Date().toISOString()
+      is_featured: form.is_featured, is_active: form.is_active, storefront_visible: form.storefront_visible, updated_at: new Date().toISOString()
     };
     setBusy(true);
     const result = editingId
@@ -251,13 +251,14 @@ export default function Admin() {
             <div className="admin-actions">
               <label className="muted"><input type="checkbox" checked={form.is_featured} onChange={(event) => setForm({ ...form, is_featured: event.target.checked })} /> Mettre en avant</label>
               <label className="muted"><input type="checkbox" checked={form.is_active} onChange={(event) => setForm({ ...form, is_active: event.target.checked })} /> Produit publié</label>
+              <label className="muted"><input type="checkbox" checked={form.storefront_visible} onChange={(event) => setForm({ ...form, storefront_visible: event.target.checked })} /> Données vérifiées · afficher dans la boutique</label>
             </div>
             <div className="admin-actions"><button className="btn" disabled={busy}>{busy ? 'Enregistrement…' : editingId ? 'Enregistrer les modifications' : 'Ajouter le produit'}</button>{editingId && <button type="button" className="btn light" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Annuler</button>}</div>
           </form>
         </div>
         <div className="panel"><h2>Catalogue · {products.length} produits</h2>
           <div className="table-wrap"><table className="table"><thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
-            {products.map((product) => <tr key={product.id}><td><strong>{product.name}</strong><br/><span className="muted">/{product.slug}</span></td><td>{money(product.price_dzd)}</td><td>{product.stock_quantity === 0 ? 'Non suivi' : product.stock_quantity}</td><td><span className={product.is_active ? 'status success' : 'status warn'}>{product.is_active ? 'Publié' : 'Masqué'}</span></td><td><div className="admin-actions"><button className="btn light small" onClick={() => editProduct(product)}>Modifier</button><button className="btn light small" onClick={() => copyLink(product.slug)}>Lien</button><button className="btn light small" onClick={() => toggleProduct(product)}>{product.is_active ? 'Masquer' : 'Publier'}</button><button className="btn light small" onClick={() => deleteProduct(product)}>Supprimer</button></div></td></tr>)}
+            {products.map((product) => <tr key={product.id}><td><strong>{product.name}</strong><br/><span className="muted">/{product.slug}</span></td><td>{money(product.price_dzd)}</td><td>{product.stock_quantity === 0 ? 'Non suivi' : product.stock_quantity}</td><td><span className={product.is_active && product.storefront_visible ? 'status success' : 'status warn'}>{!product.is_active ? 'Désactivé' : product.storefront_visible ? 'Visible en boutique' : 'À vérifier'}</span></td><td><div className="admin-actions"><button className="btn light small" onClick={() => editProduct(product)}>Modifier</button><button className="btn light small" onClick={() => copyLink(product.slug)}>Lien</button><button className="btn light small" onClick={() => toggleProduct(product)}>{product.is_active ? 'Masquer' : 'Publier'}</button><button className="btn light small" onClick={() => deleteProduct(product)}>Supprimer</button></div></td></tr>)}
           </tbody></table></div>
         </div>
       </>}
