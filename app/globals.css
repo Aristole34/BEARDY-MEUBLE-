@@ -597,3 +597,41 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{background:var(--bw-ivo
 .mp-material-card:hover .mp-material-swatch img{transform:scale(1.04)}
 .mp-material-swatch:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 38%,rgba(0,0,0,.08));pointer-events:none}
 .mp-material-swatch>span{position:absolute;z-index:1;top:0;left:0;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+
+
+/* MP CINEMATIC MOTION SYSTEM — lightweight CSS + native IntersectionObserver */
+:root{--mp-motion-ease:cubic-bezier(.19,1,.22,1)}
+html{scroll-behavior:smooth}
+.mp-motion-reveal{opacity:0;transform:translate3d(0,34px,0) scale(.985);transition:opacity .85s var(--mp-motion-ease),transform .95s var(--mp-motion-ease);transition-delay:var(--mp-reveal-delay,0ms);will-change:opacity,transform}
+.mp-motion-reveal.mp-motion-visible{opacity:1;transform:translate3d(0,0,0) scale(1)}
+.mp-editorial-hero-copy.mp-motion-reveal{transform:translate3d(-38px,0,0)}
+.mp-editorial-hero-copy.mp-motion-reveal.mp-motion-visible{transform:translate3d(0,0,0)}
+.mp-editorial-hero-visual.mp-motion-reveal{transform:translate3d(38px,18px,0) scale(.97)}
+.mp-editorial-hero-visual.mp-motion-reveal.mp-motion-visible{transform:translate3d(0,0,0) scale(1)}
+.mp-editorial-hero-visual img,.mp-scandi-banner-visual img,.mp-collection-image img,.mp-interior-card img,.mp-editorial-product-media img{transition:transform 1.15s var(--mp-motion-ease),filter .8s ease}
+.mp-editorial-hero-visual:hover img,.mp-scandi-banner-visual:hover img{transform:scale(1.055)}
+.mp-collection-card:hover .mp-collection-image img,.mp-interior-card:hover img{transform:scale(1.065)}
+.mp-editorial-product-media{overflow:hidden;transform:translateZ(0)}
+.mp-editorial-product:hover .mp-editorial-product-media img,.bw-product-card:hover .bw-product-media img{transform:scale(1.055)}
+.mp-tilt-card{transform:perspective(1100px) rotateX(var(--mp-tilt-x,0deg)) rotateY(var(--mp-tilt-y,0deg));transform-style:preserve-3d;transition:transform .28s ease,box-shadow .35s ease}
+.mp-tilt-card:hover{box-shadow:0 24px 54px rgba(28,25,20,.12)}
+.mp-editorial-product,.bw-product-card{backface-visibility:hidden}
+.mp-editorial-product-media>a,.bw-product-media>a{display:block}
+.mp-editorial-heart,.bw-favorite{transition:transform .28s var(--mp-motion-ease),background .25s ease,color .25s ease}
+.mp-editorial-heart:hover,.bw-favorite:hover{transform:scale(1.12)}
+.mp-editorial-heart.is-active,.bw-favorite.active{animation:mp-heart-pop .38s var(--mp-motion-ease)}
+@keyframes mp-heart-pop{0%{transform:scale(.8)}55%{transform:scale(1.28)}100%{transform:scale(1)}}
+.mp-pill-button,.mp-outline-button,.mp-editorial-product-actions button,.bw-product-actions button,.bw-product-actions a{transition:transform .28s var(--mp-motion-ease),box-shadow .28s ease,background .25s ease}
+.mp-pill-button:hover,.mp-outline-button:hover{transform:translateY(-3px)}
+.mp-round-arrow{transition:transform .35s var(--mp-motion-ease)}
+.mp-collection-card:hover .mp-round-arrow{transform:rotate(45deg) scale(1.08)}
+.mp-material-swatch{overflow:hidden}
+.mp-material-swatch img{transition:transform 1s var(--mp-motion-ease)}
+.mp-material-card:hover .mp-material-swatch img{transform:scale(1.07)}
+.mp-editorial-header,.bw-header{backdrop-filter:saturate(150%) blur(14px)}
+.mp-editorial-menu-button,.bw-mobile-menu-toggle{transition:transform .25s ease}
+.mp-editorial-menu-button:hover,.bw-mobile-menu-toggle:hover{transform:rotate(8deg)}
+.mp-mobile-bottom-nav a{transition:transform .25s var(--mp-motion-ease),background .25s ease,color .25s ease}
+.mp-mobile-bottom-nav a:active{transform:scale(.94)}
+@media (hover:none){.mp-tilt-card{transform:none!important}.mp-editorial-product:hover .mp-editorial-product-media img,.bw-product-card:hover .bw-product-media img{transform:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.mp-motion-reveal{opacity:1!important;transform:none!important;will-change:auto!important}.mp-tilt-card{transform:none!important}}
