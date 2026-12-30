@@ -22,12 +22,12 @@ async function getPage(slug: string) {
 }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params; const page = await getPage(slug);
-  if (!page) return { title: 'Page introuvable | BEARDY MEUBLE' };
+  if (!page) return { title: 'Page introuvable | MP PROFESSIONNEL MEUBLES' };
   const product = page.products as unknown as Product;
   const title = page.headline || product.name;
-  const description = page.subheadline || product.short_description || 'Découvrez ce meuble chez BEARDY MEUBLE.';
+  const description = page.subheadline || product.short_description || 'Découvrez ce meuble chez MP PROFESSIONNEL MEUBLES.';
   const image = page.hero_image_url || product.images?.[0];
-  return { title: title + ' | BEARDY MEUBLE', description, openGraph: { title, description, images: image ? [image] : [] } };
+  return { title: title + ' | MP PROFESSIONNEL MEUBLES', description, openGraph: { title, description, images: image ? [image] : [] } };
 }
 const money = (value: number) => new Intl.NumberFormat('fr-DZ', { maximumFractionDigits: 0 }).format(value) + ' DA';
 export default async function LandingPage({ params }: Props) {
@@ -45,10 +45,10 @@ export default async function LandingPage({ params }: Props) {
   const body = page.body || product.description || '';
   return <main className="dz-landing" style={{ '--dz-accent': accent, '--dz-paper': background } as CSSProperties}>
     <LandingTracker pageId={page.id} />
-    <header className="dz-lp-header"><Link href="/" className="dz-lp-brand">BEARDY <span>MEUBLE</span></Link><span>Mobilier · Algérie</span><Link className="dz-lp-header-link" href="/boutique">Toute la boutique ↗</Link></header>
+    <header className="dz-lp-header"><Link href="/" className="dz-lp-brand">MP <span>PROFESSIONNEL MEUBLES</span></Link><span>Mobilier · Algérie</span><Link className="dz-lp-header-link" href="/boutique">Toute la boutique ↗</Link></header>
     <section className="dz-lp-hero">
       <div className="dz-lp-copy">
-        <span className="dz-lp-kicker">SÉLECTION BEARDY MEUBLE</span>
+        <span className="dz-lp-kicker">SÉLECTION MP PROFESSIONNEL MEUBLES</span>
         <h1>{headline}</h1>
         <p className="dz-lp-subtitle">{subheadline}</p>
         {page.show_price && Number(product.price_dzd) > 0 ? <div className="dz-lp-price">{money(Number(product.price_dzd))}<small>Prix affiché</small></div> : null}
@@ -62,8 +62,8 @@ export default async function LandingPage({ params }: Props) {
       {specs.length ? <div className="dz-lp-specs">{specs.map(([key, value]) => <div className="dz-lp-spec" key={key}><span>{key.replace(/[_-]/g, ' ')}</span><strong>{String(value)}</strong></div>)}</div> : null}
       <div className="dz-lp-info-cards"><article><span>01</span><h3>Choisissez votre modèle</h3><p>Consultez les photos et les informations affichées sur cette page.</p></article><article><span>02</span><h3>Envoyez votre demande</h3><p>Indiquez votre téléphone et votre adresse de livraison en Algérie.</p></article><article><span>03</span><h3>Confirmez les détails</h3><p>Notre équipe vous contacte pour confirmer la commande et les frais applicables.</p></article></div>
     </section>
-    <section className="dz-lp-order" id="order"><div className="dz-lp-order-inner"><div className="dz-lp-order-heading"><span className="dz-lp-kicker">BEARDY MEUBLE · ALGÉRIE</span><h2>اطلب منتجك الآن</h2><p>أدخل معلوماتك، وسنتواصل معك لتأكيد الطلب وتفاصيل التوصيل.</p><div className="dz-lp-order-product">{images[0] ? <img src={images[0]} alt={product.name}/> : null}<div><strong>{product.name}</strong>{page.show_price && Number(product.price_dzd) > 0 ? <span>{money(Number(product.price_dzd))}</span> : null}</div></div></div><OrderForm productId={product.id} productName={product.name} price={Number(product.price_dzd || 0)} landingPageId={page.id}/></div></section>
-    <footer className="dz-lp-footer"><Link href="/" className="dz-lp-brand">BEARDY <span>MEUBLE</span></Link><span>Mobilier contemporain · Algérie</span><Link href="/boutique">Découvrir la boutique ↗</Link></footer>
+    <section className="dz-lp-order" id="order"><div className="dz-lp-order-inner"><div className="dz-lp-order-heading"><span className="dz-lp-kicker">MP PROFESSIONNEL MEUBLES · ALGÉRIE</span><h2>اطلب منتجك الآن</h2><p>أدخل معلوماتك، وسنتواصل معك لتأكيد الطلب وتفاصيل التوصيل.</p><div className="dz-lp-order-product">{images[0] ? <img src={images[0]} alt={product.name}/> : null}<div><strong>{product.name}</strong>{page.show_price && Number(product.price_dzd) > 0 ? <span>{money(Number(product.price_dzd))}</span> : null}</div></div></div><OrderForm productId={product.id} productName={product.name} price={Number(product.price_dzd || 0)} landingPageId={page.id}/></div></section>
+    <footer className="dz-lp-footer"><Link href="/" className="dz-lp-brand">MP <span>PROFESSIONNEL MEUBLES</span></Link><span>Mobilier contemporain · Algérie</span><Link href="/boutique">Découvrir la boutique ↗</Link></footer>
     <a className="dz-lp-sticky" href="#order"><span>اطلب الآن</span><strong>{page.show_price && Number(product.price_dzd) > 0 ? money(Number(product.price_dzd)) : 'Commander'}</strong><b>↗</b></a>
   </main>;
 }
