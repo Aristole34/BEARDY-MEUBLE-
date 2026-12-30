@@ -81,7 +81,7 @@ function ProductCard({ product }: { product: Product }) {
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <span className="mp-editorial-image-fallback">MP</span>
+            <span className="mp-editorial-image-fallback">bw.</span>
           )}
         </Link>
         <button
@@ -150,10 +150,10 @@ export default function EditorialHome({ products }: { products: Product[] }) {
     return result.length ? result : products.slice(0, 3);
   }, [products]);
   const materials = [
-    { name: "BOUCLÉ", tone: "boucle", note: "Texture douce" },
-    { name: "CHENILLE", tone: "chenille", note: "Toucher velouté" },
-    { name: "CORDUROY", tone: "corduroy", note: "Relief côtelé" },
-    { name: "WOOD", tone: "wood", note: "Grain naturel" },
+    { name: "NOYER", tone: "wood", note: "Veinage profond" },
+    { name: "CHÊNE", tone: "chenille", note: "Grain naturel" },
+    { name: "FRÊNE", tone: "corduroy", note: "Teinte claire" },
+    { name: "FINITION HUILE", tone: "boucle", note: "Aspect mat" },
   ];
   const phone = (process.env.NEXT_PUBLIC_BEARDY_PHONE || "").replace(/[^0-9+]/g, "");
 
@@ -204,25 +204,25 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       <main>
         <section className="mp-editorial-hero">
           <div className="mp-editorial-hero-copy">
-            <span className="mp-eyebrow">MP PROFESSIONNEL MEUBLES · ALGÉRIE</span>
-            <h1>Le design<br /><em>à vivre.</em></h1>
-            <p>Des lignes affirmées, des matières choisies et des meubles pensés pour accompagner vos espaces au quotidien.</p>
+            <span className="mp-eyebrow">BEARDY WOOD · ALGÉRIE</span>
+            <h1>Le bois<br /><em>à vivre.</em></h1>
+            <p>Des meubles aux lignes franches, des matières expressives et un savoir-faire pensé pour accompagner vos espaces au quotidien.</p>
             <Link className="mp-pill-button" href="/boutique">Explorer la collection <span><ArrowUpRight size={16} /></span></Link>
             <div className="mp-hero-index"><span>01 — 03</span><span>Mobilier contemporain</span></div>
           </div>
           <div className="mp-editorial-hero-visual">
             {featured[0] ? <ImagePanel product={featured[0]} className="mp-hero-product-image" /> : <div className="mp-editorial-image-fallback mp-hero-product-image">MP</div>}
             <div className="mp-hero-image-caption"><span>PIÈCE À DÉCOUVRIR</span><strong>{featured[0]?.name || "Collection MP"}</strong></div>
-            <span className="mp-hero-stamp">MP<br />/ 2026</span>
+            <span className="mp-hero-stamp">bw.<br />/ 2026</span>
           </div>
         </section>
 
         <section className="mp-editorial-about" id="about">
           <div className="mp-about-index">01 / QUI SOMMES-NOUS</div>
           <div className="mp-about-main">
-            <h2>Le mobilier<br />prend <em>forme.</em></h2>
+            <h2>Le bois<br />prend <em>forme.</em></h2>
             <div>
-              <p>Des formes équilibrées, des matières expressives et une attention portée aux détails. Découvrez une sélection de mobilier pour composer des espaces qui vous ressemblent.</p>
+              <p>Des formes équilibrées, des matières choisies et une attention portée aux détails. Découvrez notre univers mobilier et nos pièces pensées pour durer.</p>
               <Link className="mp-outline-button" href="/boutique">Découvrir MP <ArrowUpRight size={15} /></Link>
             </div>
           </div>
@@ -232,7 +232,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
         <section className="mp-editorial-collections mp-editorial-wrap" id="collections">
           <div className="mp-section-heading">
             <div><span className="mp-eyebrow">02 / SÉLECTION FRAÎCHE</span><h2>Les nouveautés<span>.</span></h2></div>
-            <p>Trois univers pour trouver la pièce qui donnera le ton à votre intérieur.</p>
+            <p>Des pièces sélectionnées pour leur silhouette, leur matière et leur présence dans l’espace.</p>
           </div>
           <div className="mp-collection-grid">
             {collections.map((product, index) => (
@@ -248,7 +248,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
         <section className="mp-editorial-materials mp-editorial-wrap" id="materials">
           <div className="mp-section-heading">
             <div><span className="mp-eyebrow">03 / MATIÈRES & FINITIONS</span><h2>Le sens du<br />détail<span>.</span></h2></div>
-            <p>La matière donne son caractère à chaque pièce. Explorez les textures et les nuances qui inspirent notre sélection.</p>
+            <p>Le bois, les finitions et les textures donnent à chaque pièce son caractère. Explorez les nuances qui inspirent notre univers.</p>
           </div>
           <div className="mp-material-grid">
             {materials.map((material, index) => (
@@ -263,8 +263,8 @@ export default function EditorialHome({ products }: { products: Product[] }) {
         <section className="mp-editorial-catalog" id="catalog">
           <div className="mp-editorial-wrap">
             <div className="mp-section-heading mp-section-heading-dark">
-              <div><span className="mp-eyebrow">04 / CATALOGUE</span><h2>Ce que nous<br />proposons<span>.</span></h2></div>
-              <p>Parcourez les pièces disponibles et trouvez le mobilier adapté à votre espace.</p>
+              <div><span className="mp-eyebrow">04 / CATALOGUE</span><h2>Notre<br />catalogue<span>.</span></h2></div>
+              <p>Découvrez les meubles et les pièces disponibles, puis trouvez celles qui correspondent à votre espace.</p>
             </div>
             <div className="mp-catalog-toolbar" aria-label="Filtrer par catégorie">
               <div className="mp-catalog-filters">
@@ -281,14 +281,14 @@ export default function EditorialHome({ products }: { products: Product[] }) {
             ) : (
               <div className="mp-editorial-empty">Aucun produit dans cette catégorie pour le moment.</div>
             )}
-            <div className="mp-catalog-bottom"><span>UNE SÉLECTION À EXPLORER · MP PROFESSIONNEL MEUBLES</span><Link className="mp-outline-button" href="/boutique">Voir le catalogue complet <ArrowUpRight size={15} /></Link></div>
+            <div className="mp-catalog-bottom"><span>UNE SÉLECTION À EXPLORER · BEARDY WOOD</span><Link className="mp-outline-button" href="/boutique">Voir le catalogue complet <ArrowUpRight size={15} /></Link></div>
           </div>
         </section>
 
         <section className="mp-editorial-interiors mp-editorial-wrap" id="interiors">
           <div className="mp-section-heading">
-            <div><span className="mp-eyebrow">05 / INSPIRATION</span><h2>Le mobilier<br />en situation<span>.</span></h2></div>
-            <p>Imaginez les pièces dans leur environnement. Composez une atmosphère, jouez avec les volumes et les matières.</p>
+            <div><span className="mp-eyebrow">05 / INSPIRATION</span><h2>Les pièces<br />en situation<span>.</span></h2></div>
+            <p>Des idées d’aménagement pour associer volumes, textures et mobilier dans des espaces cohérents.</p>
           </div>
           <div className="mp-interior-grid">
             {featured.slice(0, 3).map((product, index) => (
@@ -313,11 +313,11 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       </main>
 
       <footer className="mp-editorial-footer mp-editorial-wrap">
-        <div className="mp-footer-brand"><Image src="/mp-professionnel-meubles.svg" alt="MP Professionnel Meubles" width={164} height={54} /><p>Mobilier contemporain<br />Algérie</p></div>
+        <div className="mp-footer-brand"><Image src="/mp-professionnel-meubles.svg" alt="MP Professionnel Meubles" width={164} height={54} /><p>Mobilier & travail du bois<br />Algérie</p></div>
         <div><span>EXPLORER</span><Link href="/boutique">Boutique</Link><a href="#collections">Collections</a><a href="#materials">Matériaux</a></div>
         <div><span>VOTRE COMPTE</span><Link href="/favoris">Favoris</Link><Link href="/panier">Panier</Link><Link href="/admin">Administration</Link></div>
         <div><span>CONTACT</span>{phone ? <a href={"tel:" + phone}>Nous appeler</a> : <p>Contactez-nous via la boutique</p>}<Link href="/boutique">Nous découvrir <ArrowUpRight size={13} /></Link></div>
-        <div className="mp-footer-bottom"><span>© 2026 MP PROFESSIONNEL MEUBLES</span><span>DESIGN · MATIÈRE · QUOTIDIEN</span></div>
+        <div className="mp-footer-bottom"><span>© 2026 BEARDY WOOD</span><span>BOIS · MATIÈRE · SAVOIR-FAIRE</span></div>
       </footer>
     </div>
   );
