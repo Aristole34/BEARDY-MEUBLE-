@@ -26,8 +26,8 @@ export default function StoreHeader() {
 
   return <>
     <header className="bw-header shell">
-      <Link className="bw-brand" href="/" aria-label="Beardy Wood, accueil">
-        <span className="bw-wordmark">bw.<small>BEARDY WOOD</small></span>
+      <Link className="bw-brand" href="/" aria-label="MP Professionnel Meubles, accueil">
+        <span className="bw-wordmark">MP<small>PROFESSIONNEL MEUBLES</small></span>
       </Link>
       <nav className="bw-nav" aria-label="Navigation principale">
         <Link href="/boutique">La boutique</Link>
