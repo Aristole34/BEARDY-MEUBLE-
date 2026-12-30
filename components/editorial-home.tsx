@@ -52,7 +52,6 @@ export default function EditorialHome({products}:{products:Product[]}){
   <section className="oak-popular"><div className="oak-section-title"><h2>{category==="Tout"?"Sélection populaire":category}</h2><Link href="/boutique">Voir tout <ArrowRight size={15}/></Link></div>
    {popular.length?<div className="oak-product-rail">{popular.map(p=><ProductTile key={p.slug} product={p}/>)}</div>:<div className="oak-empty">Aucun produit dans cette sélection.</div>}
   </section>
-  <section className="oak-service-strip"><div><Package size={20}/><span><b>Commande simple</b><small>En quelques étapes</small></span></div><div><ShoppingBag size={20}/><span><b>Paiement à la livraison</b><small>Selon confirmation</small></span></div><div><Heart size={20}/><span><b>Votre sélection</b><small>Enregistrez vos favoris</small></span></div></section>
   <footer className="oak-footer"><span>BEARDY MEUBLE</span><Link href="/boutique">Explorer la boutique</Link>{phone?<a href={"tel:"+phone}>Nous appeler</a>:null}</footer>
   <nav className="oak-bottom-nav" aria-label="Navigation mobile"><Link className="active" href="/"><Home size={20}/><span>Accueil</span></Link><Link href="/boutique"><Package size={20}/><span>Boutique</span></Link><Link href="/favoris"><Heart size={20}/><span>Favoris</span></Link><Link href="/panier"><ShoppingBag size={20}/><span>Panier</span></Link></nav>
   <MiniCart products={products}/>
