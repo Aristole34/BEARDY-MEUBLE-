@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Check, Heart, MessageCircle, ShoppingBag, Sofa, PackageCheck } from "lucide-react";
-type Product = { slug: string; name: string; category: string; price: number; image: string; featured?: boolean };
+type Product = { slug: string; name: string; category: string; price: number; image: string; featured?: boolean; demo?: boolean };
 
 type CartLine = { slug: string; quantity: number };
 const money = (value: number) => new Intl.NumberFormat("fr-DZ", { maximumFractionDigits: 0 }).format(value) + " DA";
@@ -47,7 +47,7 @@ function ProductTile({ product, priority = false }: { product: Product; priority
   return <article className="dh-product">
     <div className="dh-product-image">
       <Link href={"/p/" + product.slug} aria-label={"Voir " + product.name}>
-        {product.image ? <Image src={product.image} alt={product.name} fill priority={priority} sizes="(max-width:700px) 78vw, 300px" unoptimized /> : <span className="dh-no-image">DARIS</span>}
+        {product.image ? <Image src={product.image} alt={product.name} fill priority={priority} sizes="(max-width:700px) 78vw, 300px" unoptimized /> : <span className="dh-no-image">BEARDY</span>}
       </Link>
       <button className={"dh-favorite" + (favorite ? " is-active" : "")} onClick={toggleFavorite} aria-label={favorite ? "Retirer des favoris" : "Ajouter aux favoris"}><Heart size={17} fill={favorite ? "currentColor" : "none"} /></button>
     </div>
@@ -55,7 +55,7 @@ function ProductTile({ product, priority = false }: { product: Product; priority
       <div><Link href={"/p/" + product.slug} className="dh-product-name">{product.name}</Link><span className="dh-product-category">{product.category}</span></div>
       {product.price > 0 ? <strong>{money(product.price)}</strong> : null}
     </div>
-    <button className="dh-add" onClick={add}>{added ? <><Check size={15}/> Ajouté</> : <><ShoppingBag size={15}/> Ajouter</>}</button>
+    {product.demo ? <span className="dh-add dh-demo-disabled">Aperçu démo · non commandable</span> : <button className="dh-add" onClick={add}>{added ? <><Check size={15}/> Ajouté</> : <><ShoppingBag size={15}/> Ajouter</>}</button>}
   </article>;
 }
 
@@ -144,7 +144,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
     </section> : null}
 
     {featured.length > 0 ? <section className="dh-section dh-products-section">
-      <div className="dh-section-heading"><div><span>LA SÉLECTION DARIS</span><h2>À découvrir.</h2></div><Link href="/boutique">Voir tout <ArrowUpRight size={15}/></Link></div>
+      <div className="dh-section-heading"><div><span>LA SÉLECTION BEARDY</span><h2>À découvrir.</h2></div><Link href="/boutique">Voir tout <ArrowUpRight size={15}/></Link></div>
       <div className="dh-product-rail">{featured.slice(0, 8).map((product, index) => <ProductTile key={product.slug} product={product} priority={index === 0}/>)}</div>
     </section> : null}
 
