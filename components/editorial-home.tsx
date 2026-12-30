@@ -150,10 +150,10 @@ export default function EditorialHome({ products }: { products: Product[] }) {
     return result.length ? result : products.slice(0, 3);
   }, [products]);
   const materials = [
-    { name: "NOYER", tone: "wood", note: "Veinage profond" },
-    { name: "CHÊNE", tone: "chenille", note: "Grain naturel" },
-    { name: "FRÊNE", tone: "corduroy", note: "Teinte claire" },
-    { name: "FINITION HUILE", tone: "boucle", note: "Aspect mat" },
+    { name: "NOYER", note: "Veinage naturel profond", image: "https://images.rawpixel.com/image_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI1LTA5L3NyLWltYWdlLTEzMDgyMDI1LWV5NS1zLTg0NC5qcGc.jpg" },
+    { name: "CHÊNE", note: "Grain naturel et chaleureux", image: "https://www.toupinconstruction.com/static/sitefiles/images/ash_1.png" },
+    { name: "FRÊNE", note: "Veinage clair et linéaire", image: "https://img.leeknives.com/wp-content/uploads/2022/11/Ash-wood-cutting-board-appearance.jpg" },
+    { name: "BOUCLÉ", note: "Tissage textile doux et texturé", image: "https://www.fabrichan.com/cdn/shop/files/beige-boucle-textured-alpaca-upholstery-fabric-farmhouse-boho-for-curtain-zoom-detail.webp?v=1757953105&width=1200" },
   ];
   const phone = (process.env.NEXT_PUBLIC_BEARDY_PHONE || "").replace(/[^0-9+]/g, "");
 
@@ -267,7 +267,10 @@ export default function EditorialHome({ products }: { products: Product[] }) {
           <div className="mp-material-grid">
             {materials.map((material, index) => (
               <article className="mp-material-card" key={material.name}>
-                <div className={"mp-material-swatch mp-texture-" + material.tone}><span>0{index + 1}</span></div>
+                <div className="mp-material-swatch">
+                  <Image src={material.image} alt={"Échantillon photographique " + material.name} fill sizes="(max-width: 650px) 44vw, 22vw" unoptimized />
+                  <span>0{index + 1}</span>
+                </div>
                 <div><h3>{material.name}</h3><p>{material.note}</p></div>
               </article>
             ))}
