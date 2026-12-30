@@ -217,6 +217,20 @@ export default function EditorialHome({ products }: { products: Product[] }) {
           </div>
         </section>
 
+        <section className="mp-scandi-banner" aria-label="Collection style scandinave">
+          <div className="mp-scandi-banner-copy">
+            <span className="mp-eyebrow">L’ART DE VIVRE · COLLECTION MP</span>
+            <p className="mp-scandi-kicker">CALME. ÉQUILIBRE. CONFORT.</p>
+            <h2>Le style<br /><em>scandinave.</em></h2>
+            <p className="mp-scandi-description">Des lignes épurées, des tons naturels et des volumes généreux. Un mobilier moderne qui apporte élégance et sérénité à chaque espace.</p>
+            <Link className="mp-pill-button mp-scandi-cta" href="/boutique">Découvrir les collections <span><ArrowUpRight size={16} /></span></Link>
+          </div>
+          <div className="mp-scandi-banner-visual">
+            {featured[1] ? <ImagePanel product={featured[1]} className="mp-scandi-banner-image" /> : featured[0] ? <ImagePanel product={featured[0]} className="mp-scandi-banner-image" /> : <div className="mp-scandi-banner-placeholder">MP / LIVING</div>}
+            <span className="mp-scandi-image-note">FORMES SIMPLES · MATIÈRES DOUCES</span>
+          </div>
+        </section>
+
         <section className="mp-editorial-about" id="about">
           <div className="mp-about-index">01 / QUI SOMMES-NOUS</div>
           <div className="mp-about-main">
