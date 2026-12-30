@@ -11,7 +11,7 @@ export default async function Boutique({ searchParams }: Props) {
   const [{ data: categoryRows }, { data: rows }] = await Promise.all([
     supabase.from('categories').select('id,name,slug').eq('is_active', true).order('sort_order'),
     supabase.from('products').select('id,name,slug,price_dzd,images,short_description,is_featured,category_id,stock_quantity')
-      .eq('is_active', true).not('price_dzd', 'is', null).gt('price_dzd', 0)
+      .eq('is_active', true).eq('storefront_visible', true).not('price_dzd', 'is', null).gt('price_dzd', 0)
       .order('created_at', { ascending: false }).limit(100),
   ]);
 
