@@ -575,3 +575,18 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{background:var(--bw-ivo
   .mp-mobile-bottom-nav a svg{flex:none}
   .mp-mobile-bottom-nav a span{line-height:1.1;white-space:nowrap}
 }
+
+/* Scandinavian luxury collection banner */
+.mp-scandi-banner{display:grid;grid-template-columns:.88fr 1.12fr;gap:clamp(25px,5vw,70px);align-items:center;padding:clamp(48px,7vw,92px) clamp(18px,6vw,92px);background:#e4e3dc;color:#151815;overflow:hidden}
+.mp-scandi-banner-copy{max-width:500px}
+.mp-scandi-kicker{margin:24px 0 12px;font-size:9px;font-weight:650;letter-spacing:.2em;color:#69734a}
+.mp-scandi-banner h2{margin:0;font:650 clamp(52px,7vw,94px)/.86 'DM Sans',sans-serif;letter-spacing:-.09em}
+.mp-scandi-banner h2 em{font-style:normal;color:#66734b}
+.mp-scandi-description{max-width:400px;margin:22px 0 25px;color:#66685f;font-size:12px;line-height:1.95}
+.mp-scandi-cta{background:#183b34}
+.mp-scandi-banner-visual{height:clamp(300px,38vw,510px);position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(135deg,#d4d0c4,#a9a895)}
+.mp-scandi-banner-image{height:100%;width:100%}
+.mp-scandi-banner-image img{object-fit:cover}
+.mp-scandi-image-note{position:absolute;left:17px;bottom:17px;padding:11px 14px;border-radius:99px;background:rgba(248,248,244,.9);color:#4e5547;font-size:8px;letter-spacing:.13em}
+.mp-scandi-banner-placeholder{height:100%;display:grid;place-items:center;color:#fff;font-size:24px;letter-spacing:.18em}
+@media(max-width:650px){.mp-scandi-banner{grid-template-columns:1fr;gap:24px;padding:48px 17px}.mp-scandi-banner h2{font-size:clamp(56px,16vw,78px)}.mp-scandi-description{font-size:11px;margin:17px 0 20px}.mp-scandi-banner-visual{height:285px;border-radius:15px}.mp-scandi-image-note{font-size:7px;left:10px;bottom:10px}}
