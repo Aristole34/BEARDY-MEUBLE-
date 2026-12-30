@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { ClipboardList, Heart, Home, Menu, Search, ShoppingBag, Store, UserRound, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 
 export default function StoreHeader() {
   const [cartCount, setCartCount] = useState(0);
@@ -53,4 +54,22 @@ export default function StoreHeader() {
       <Link href="/admin" onClick={() => setMenuOpen(false)}>Espace professionnel</Link>
     </nav> : null}
   </>;
+}
+
+
+export function MobileBottomNav() {
+  const pathname = usePathname();
+  const items = [
+    { href: '/', label: 'Home', icon: Home, active: pathname === '/' },
+    { href: '/boutique', label: 'Boutique', icon: Store, active: pathname.startsWith('/boutique') || pathname.startsWith('/p/') },
+    { href: '/favoris', label: 'Favorites', icon: Heart, active: pathname.startsWith('/favoris') },
+    { href: '/orders', label: 'Orders', icon: ClipboardList, active: pathname.startsWith('/orders') },
+    { href: '/profile', label: 'Profile', icon: UserRound, active: pathname.startsWith('/profile') },
+  ];
+  return <nav className="mp-mobile-bottom-nav" aria-label="Navigation mobile principale">
+    {items.map(({ href, label, icon: Icon, active }) => <Link key={href} href={href} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}>
+      <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
+      <span>{label}</span>
+    </Link>)}
+  </nav>;
 }
