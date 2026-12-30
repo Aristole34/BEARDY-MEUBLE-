@@ -590,3 +590,10 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{background:var(--bw-ivo
 .mp-scandi-image-note{position:absolute;left:17px;bottom:17px;padding:11px 14px;border-radius:99px;background:rgba(248,248,244,.9);color:#4e5547;font-size:8px;letter-spacing:.13em}
 .mp-scandi-banner-placeholder{height:100%;display:grid;place-items:center;color:#fff;font-size:24px;letter-spacing:.18em}
 @media(max-width:650px){.mp-scandi-banner{grid-template-columns:1fr;gap:24px;padding:48px 17px}.mp-scandi-banner h2{font-size:clamp(56px,16vw,78px)}.mp-scandi-description{font-size:11px;margin:17px 0 20px}.mp-scandi-banner-visual{height:285px;border-radius:15px}.mp-scandi-image-note{font-size:7px;left:10px;bottom:10px}}
+
+/* Real photographed material samples in the MP editorial section */
+.mp-material-swatch{position:relative;isolation:isolate;background:#d8d4ca}
+.mp-material-swatch img{object-fit:cover;transition:transform .5s ease}
+.mp-material-card:hover .mp-material-swatch img{transform:scale(1.04)}
+.mp-material-swatch:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 38%,rgba(0,0,0,.08));pointer-events:none}
+.mp-material-swatch>span{position:absolute;z-index:1;top:0;left:0;text-shadow:0 1px 8px rgba(0,0,0,.35)}
