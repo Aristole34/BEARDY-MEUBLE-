@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://beardy-meuble.vercel.app'),
+  metadataBase: new URL('https://beardy-wood.vercel.app'),
   title: { default: 'Beardy Meuble — Mobilier & décoration', template: '%s | Beardy Meuble' },
   description: 'Découvrez une sélection de mobilier et de décoration aux lignes intemporelles. Beardy Meuble, mobilier & décoration en Algérie.',
   applicationName: 'Beardy Meuble',
