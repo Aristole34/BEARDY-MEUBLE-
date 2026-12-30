@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { MobileBottomNav } from '@/components/store-header';
+import { LiquidRipple } from '@/components/liquid-ripple';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://mp-professionnel-meubles.vercel.app'),
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="fr"><body>{children}<MobileBottomNav /><style>{`
+  return <html lang="fr"><body>{children}<MobileBottomNav /><LiquidRipple /><style>{`
     .mp-editorial-logo::before,
     .mp-editorial-logo::after,
     .mp-editorial-footer .mp-footer-brand::before,
