@@ -187,7 +187,7 @@ export default function Admin() {
   }
 
   if (!user) return <main className="shell">
-    <header className="topbar"><a className="brand" href="/">BEARDY WOOD</a><a className="nav" href="/">Retour boutique</a></header>
+    <header className="topbar"><a className="brand" href="/">BEARDY MEUBLE</a><a className="nav" href="/">Retour boutique</a></header>
     <section className="admin">
       <div className="admin-login">
         <div className="eyebrow">Espace privé · Accès autorisé uniquement</div>
@@ -213,7 +213,7 @@ export default function Admin() {
   const pendingValue = orders.filter((order) => order.status === 'pending' || order.status === 'confirmed').reduce((sum, order) => sum + Number(order.total_dzd || 0), 0);
 
   return <main className="shell">
-    <header className="topbar"><a className="brand" href="/">BEARDY WOOD</a><div className="nav"><span>{user.email}</span><button className="btn light small" onClick={logout}>Déconnexion</button></div></header>
+    <header className="topbar"><a className="brand" href="/">BEARDY MEUBLE</a><div className="nav"><span>{user.email}</span><button className="btn light small" onClick={logout}>Déconnexion</button></div></header>
     <section className="admin">
       <div className="admin-head"><div><div className="eyebrow">Espace de gestion</div><h1>Tableau de bord</h1><p className="muted">Gérez le catalogue, les commandes et les tarifs de livraison.</p></div><div className="admin-actions"><a className="btn light small" href="/admin/landing-pages">Landing Page Builder ↗</a><a className="btn light small" href="/">Voir la boutique ↗</a></div></div>
       <div className="stat-grid">
@@ -283,6 +283,6 @@ export default function Admin() {
       {tab === 'analytics' && <><div className="stat-grid"><div className="stat"><span className="muted">Chiffre livré</span><strong>{money(deliveredRevenue)}</strong></div><div className="stat"><span className="muted">Valeur à traiter</span><strong>{money(pendingValue)}</strong></div><div className="stat"><span className="muted">Clients identifiés</span><strong>{customerRows.length}</strong></div><div className="stat"><span className="muted">Taux de confirmation livraison</span><strong>{orders.length ? Math.round(orders.filter((order) => order.status === 'delivered').length / orders.length * 100) + '%' : '—'}</strong></div></div><div className="panel"><h2>Répartition des commandes</h2><div className="table-wrap"><table className="table"><thead><tr><th>Statut</th><th>Nombre</th><th>Valeur totale</th></tr></thead><tbody>{Object.entries(statusLabels).map(([status, label]) => { const rows = orders.filter((order) => order.status === status); return <tr key={status}><td>{label}</td><td>{rows.length}</td><td>{money(rows.reduce((sum, order) => sum + Number(order.total_dzd || 0), 0))}</td></tr>; })}</tbody></table></div></div></>}
       {tab === 'landings' && <div className="panel"><p className="eyebrow">ACQUISITION & CAMPAGNES</p><h2>Landing Page Builder</h2><p className="muted">Créez des pages publicitaires dédiées à chaque produit, personnalisez le message et suivez les demandes entrantes.</p><div className="admin-actions"><a className="btn" href="/admin/landing-pages">Ouvrir le Landing Page Builder ↗</a><a className="btn light" href="/boutique">Voir la boutique ↗</a></div></div>}
     </section>
-    <footer className="footer"><span>BEARDY WOOD · Administration sécurisée par Supabase Auth & RLS</span><a href="/">Retour à la boutique</a></footer>
+    <footer className="footer"><span>BEARDY MEUBLE · Administration sécurisée par Supabase Auth & RLS</span><a href="/">Retour à la boutique</a></footer>
   </main>;
 }
