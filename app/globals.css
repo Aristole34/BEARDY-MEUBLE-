@@ -702,3 +702,28 @@ html{scroll-behavior:smooth}
 .mp-editorial-cart:hover span{transform:scale(1.12)}
 @media(max-width:680px){::view-transition-old(root){animation:mp-route-out .16s ease both}::view-transition-new(root){animation:mp-route-in .28s cubic-bezier(.19,1,.22,1) both}.mp-pill-button:hover,.mp-outline-button:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.mp-add-button.is-added{animation:none!important}}
+
+
+/* MP ELECTRIC BLUE ATTENTION CUES — scroll progress, directional return hook */
+:root{--mp-electric:#2563eb;--mp-electric-bright:#60a5fa;--mp-electric-glow:rgba(37,99,235,.24)}
+.mp-scroll-progress{position:fixed;z-index:1200;top:0;left:0;right:0;height:3px;pointer-events:none;background:rgba(37,99,235,.08)}
+.mp-scroll-progress>span{display:block;width:100%;height:100%;transform-origin:left center;background:linear-gradient(90deg,#1d4ed8,#38bdf8,#93c5fd);box-shadow:0 0 12px rgba(37,99,235,.48);will-change:transform}
+.mp-scroll-orbit{position:fixed;z-index:1100;right:clamp(15px,3vw,38px);bottom:clamp(88px,8vh,105px);width:58px;height:58px;border:1px solid rgba(37,99,235,.34);border-radius:50%;display:grid;place-items:center;gap:0;background:rgba(13,24,48,.92);color:#fff;box-shadow:0 12px 34px rgba(29,78,216,.24),inset 0 0 18px rgba(96,165,250,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;animation:mp-orbit-enter .55s var(--mp-motion-ease) both;transition:transform .3s var(--mp-motion-ease),box-shadow .3s ease,border-color .3s ease}
+.mp-scroll-orbit:hover{transform:translateY(-5px) scale(1.06);border-color:#60a5fa;box-shadow:0 16px 42px rgba(37,99,235,.38),inset 0 0 20px rgba(96,165,250,.2)}
+.mp-scroll-orbit svg{position:relative;z-index:2}
+.mp-scroll-orbit small{position:absolute;bottom:7px;font-size:6px;font-weight:800;letter-spacing:.16em;color:#bfdbfe}
+.mp-scroll-orbit>svg{margin-top:-7px}
+.mp-scroll-orbit-ring{position:absolute;inset:-5px;border:1px solid rgba(96,165,250,.42);border-radius:50%;animation:mp-orbit-pulse 2.4s ease-out infinite}
+.mp-scroll-orbit.is-up{background:rgba(15,35,75,.94)}
+.mp-scroll-orbit.is-down{background:rgba(12,28,53,.94)}
+@keyframes mp-orbit-enter{from{opacity:0;transform:translate3d(0,14px,0) scale(.78)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes mp-orbit-pulse{0%{transform:scale(.94);opacity:.8}75%,100%{transform:scale(1.32);opacity:0}}
+/* Blue micro-highlights pull attention without recolouring the furniture photography */
+.mp-editorial-hero-copy .mp-eyebrow:before,.mp-section-heading .mp-eyebrow:before{content:'';display:inline-block;width:6px;height:6px;margin:0 9px 1px 0;border-radius:50%;background:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,.1),0 0 15px rgba(59,130,246,.5)}
+.mp-editorial-hero-visual:after{content:'';position:absolute;inset:0;pointer-events:none;border:1px solid rgba(96,165,250,.0);transition:border-color .7s ease,box-shadow .7s ease}
+.mp-editorial-hero-visual:hover:after{border-color:rgba(96,165,250,.45);box-shadow:inset 0 0 55px rgba(37,99,235,.08)}
+.mp-pill-button span,.mp-outline-button svg,.mp-round-arrow{transition:transform .35s var(--mp-motion-ease),box-shadow .35s ease}
+.mp-pill-button:hover span{transform:translate3d(3px,-2px,0) rotate(8deg);box-shadow:0 0 0 5px rgba(59,130,246,.1)}
+.mp-collection-card:hover .mp-round-arrow{box-shadow:0 0 0 5px rgba(59,130,246,.1)}
+@media(max-width:650px){.mp-scroll-orbit{right:13px;bottom:calc(88px + env(safe-area-inset-bottom));width:50px;height:50px}.mp-scroll-progress{height:2px}}
+@media(prefers-reduced-motion:reduce){.mp-scroll-orbit,.mp-scroll-orbit-ring{animation:none!important}.mp-scroll-progress>span{box-shadow:none!important}}
