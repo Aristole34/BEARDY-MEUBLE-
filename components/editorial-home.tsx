@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Heart, Menu, ShoppingBag, X } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUp, ArrowUpRight, Heart, Menu, ShoppingBag, X } from "lucide-react";
 
 type Product = {
   slug: string;
@@ -129,6 +129,9 @@ export default function EditorialHome({ products }: { products: Product[] }) {
   const [category, setCategory] = useState("Tout");
   const [cartCount, setCartCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [scrollDirection, setScrollDirection] = useState<"up" | "down">("down");
+  const [showScrollCue, setShowScrollCue] = useState(false);
   const categories = useMemo(
     () => ["Tout", ...Array.from(new Set(products.map((item) => item.category).filter(Boolean)))],
     [products]
@@ -175,6 +178,34 @@ export default function EditorialHome({ products }: { products: Product[] }) {
     }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let previousY = window.scrollY;
+    let lastProgress = -1;
+    let ticking = false;
+    const updateScroll = () => {
+      const y = window.scrollY;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.round((y / max) * 100);
+      if (Math.abs(progress - lastProgress) >= 1 || progress === 0) {
+        lastProgress = progress;
+        setScrollProgress(progress);
+      }
+      if (Math.abs(y - previousY) > 5) setScrollDirection(y < previousY ? "up" : "down");
+      setShowScrollCue(y > 520);
+      previousY = y;
+      ticking = false;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateScroll);
+        ticking = true;
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    updateScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
