@@ -17,5 +17,13 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="fr"><body>{children}</body></html>;
+  return <html lang="fr"><body>{children}<style>{`
+    .mp-editorial-logo::before,
+    .mp-editorial-logo::after,
+    .mp-editorial-footer .mp-footer-brand::before,
+    .mp-editorial-footer .mp-footer-brand::after {
+      content: none !important;
+      display: none !important;
+    }
+  `}</style></body></html>;
 }
