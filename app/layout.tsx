@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://beardy-wood.vercel.app'),
-  title: { default: 'Beardy Wood — Mobilier & décoration', template: '%s | Beardy Wood' },
-  description: 'Découvrez une sélection de mobilier et de décoration aux lignes intemporelles. Beardy Wood, mobilier & décoration en Algérie.',
-  applicationName: 'Beardy Wood',
+  metadataBase: new URL('https://beardy-meuble.vercel.app'),
+  title: { default: 'Beardy Meuble — Mobilier & décoration', template: '%s | Beardy Meuble' },
+  description: 'Découvrez une sélection de mobilier et de décoration aux lignes intemporelles. Beardy Meuble, mobilier & décoration en Algérie.',
+  applicationName: 'Beardy Meuble',
   openGraph: {
     type: 'website',
     locale: 'fr_DZ',
-    siteName: 'Beardy Wood',
-    title: 'Beardy Wood — Mobilier & décoration',
-    description: 'Des pièces qui donnent une âme à votre espace.'
+    siteName: 'Beardy Meuble',
+    title: 'Beardy Meuble — Mobilier & décoration',
+    description: 'Des meubles qui donnent du caractère à votre intérieur.'
   },
   robots: { index: true, follow: true }
 };
