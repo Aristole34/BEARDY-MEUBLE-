@@ -104,7 +104,7 @@ function ProductCard({ product }: { product: Product }) {
       <div className="mp-editorial-product-actions">
         <Link href={"/p/" + product.slug}>Découvrir <ArrowUpRight size={14} /></Link>
         {!product.demo ? (
-          <button type="button" onClick={addToCart}>{added ? "Ajouté ✓" : "Ajouter +"}</button>
+          <button type="button" className={"mp-add-button" + (added ? " is-added" : "")} onClick={addToCart}>{added ? "Ajouté ✓" : "Ajouter +"}</button>
         ) : (
           <span>Données de démonstration</span>
         )}
