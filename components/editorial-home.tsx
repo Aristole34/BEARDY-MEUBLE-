@@ -171,8 +171,8 @@ export default function EditorialHome({ products }: { products: Product[] }) {
   return (
     <div className="mp-editorial">
       <header className="mp-editorial-header">
-        <Link href="/" className="mp-editorial-logo" aria-label="MP Professionnel Meubles, accueil">
-          <Image src="/mp-professionnel-meubles.svg" alt="MP Professionnel Meubles" width={164} height={54} priority />
+        <Link href="/" className="mp-editorial-logo" aria-label="Beardy Wood, accueil">
+          <span className="bw-wordmark">bw.<small>BEARDY WOOD</small></span>
         </Link>
         <nav className="mp-editorial-nav" aria-label="Navigation principale">
           <a href="#collections">Collections</a>
@@ -211,8 +211,8 @@ export default function EditorialHome({ products }: { products: Product[] }) {
             <div className="mp-hero-index"><span>01 — 03</span><span>Mobilier contemporain</span></div>
           </div>
           <div className="mp-editorial-hero-visual">
-            {featured[0] ? <ImagePanel product={featured[0]} className="mp-hero-product-image" /> : <div className="mp-editorial-image-fallback mp-hero-product-image">MP</div>}
-            <div className="mp-hero-image-caption"><span>PIÈCE À DÉCOUVRIR</span><strong>{featured[0]?.name || "Collection MP"}</strong></div>
+            {featured[0] ? <ImagePanel product={featured[0]} className="mp-hero-product-image" /> : <div className="mp-editorial-image-fallback mp-hero-product-image">bw.</div>}
+            <div className="mp-hero-image-caption"><span>PIÈCE À DÉCOUVRIR</span><strong>{featured[0]?.name || "Collection Beardy Wood"}</strong></div>
             <span className="mp-hero-stamp">bw.<br />/ 2026</span>
           </div>
         </section>
@@ -223,10 +223,10 @@ export default function EditorialHome({ products }: { products: Product[] }) {
             <h2>Le bois<br />prend <em>forme.</em></h2>
             <div>
               <p>Des formes équilibrées, des matières choisies et une attention portée aux détails. Découvrez notre univers mobilier et nos pièces pensées pour durer.</p>
-              <Link className="mp-outline-button" href="/boutique">Découvrir MP <ArrowUpRight size={15} /></Link>
+              <Link className="mp-outline-button" href="/boutique">Découvrir Beardy Wood <ArrowUpRight size={15} /></Link>
             </div>
           </div>
-          <span className="mp-about-watermark">MP.</span>
+          <span className="mp-about-watermark">bw.</span>
         </section>
 
         <section className="mp-editorial-collections mp-editorial-wrap" id="collections">
@@ -298,7 +298,7 @@ export default function EditorialHome({ products }: { products: Product[] }) {
               </Link>
             ))}
           </div>
-          <p className="mp-interior-note">Sélection de produits MP · Les visuels présentent les produits du catalogue.</p>
+          <p className="mp-interior-note">BEARDY WOOD · Les visuels présentent les produits du catalogue.</p>
         </section>
 
         <section className="mp-editorial-contact">
@@ -313,9 +313,9 @@ export default function EditorialHome({ products }: { products: Product[] }) {
       </main>
 
       <footer className="mp-editorial-footer mp-editorial-wrap">
-        <div className="mp-footer-brand"><Image src="/mp-professionnel-meubles.svg" alt="MP Professionnel Meubles" width={164} height={54} /><p>Mobilier & travail du bois<br />Algérie</p></div>
+        <div className="mp-footer-brand"><span className="bw-wordmark">bw.<small>BEARDY WOOD</small></span><p>Mobilier & travail du bois<br />Algérie</p></div>
         <div><span>EXPLORER</span><Link href="/boutique">Boutique</Link><a href="#collections">Collections</a><a href="#materials">Matériaux</a></div>
-        <div><span>VOTRE COMPTE</span><Link href="/favoris">Favoris</Link><Link href="/panier">Panier</Link><Link href="/admin">Administration</Link></div>
+        <div><span>VOTRE COMPTE</span><Link href="/favoris">Favoris</Link><Link href="/panier">Panier</Link></div>
         <div><span>CONTACT</span>{phone ? <a href={"tel:" + phone}>Nous appeler</a> : <p>Contactez-nous via la boutique</p>}<Link href="/boutique">Nous découvrir <ArrowUpRight size={13} /></Link></div>
         <div className="mp-footer-bottom"><span>© 2026 BEARDY WOOD</span><span>BOIS · MATIÈRE · SAVOIR-FAIRE</span></div>
       </footer>
