@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react';
 
@@ -27,8 +26,8 @@ export default function StoreHeader() {
 
   return <>
     <header className="bw-header shell">
-      <Link className="bw-brand" href="/" aria-label="MP Professionnel Meubles, accueil">
-        <Image src="/mp-professionnel-meubles.svg" alt="MP Professionnel Meubles" width={164} height={54} className="mp-brand-logo" priority />
+      <Link className="bw-brand" href="/" aria-label="Beardy Wood, accueil">
+        <span className="bw-wordmark">bw.<small>BEARDY WOOD</small></span>
       </Link>
       <nav className="bw-nav" aria-label="Navigation principale">
         <Link href="/boutique">La boutique</Link>
