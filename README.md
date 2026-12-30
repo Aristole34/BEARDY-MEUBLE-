@@ -1,44 +1,33 @@
-# Beardy Wood
+# BEARDY MEUBLE
 
-Next.js 15 furniture storefront for Algeria, connected to the existing Supabase project.
+Next.js 15 furniture storefront and administration for Algeria. The storefront follows the premium editorial structure of DARIS Mobilier while retaining BEARDY's original warm beige, sand, walnut and taupe palette.
 
-## Stack
+## Storefront
+- Editorial homepage with hero, service strip, collections, featured products, brand story and final CTA.
+- Full catalogue at /boutique with category filters, search and price sorting.
+- Product pages at /p/[slug] with product details, specifications, order form and cart action.
+- Favorites at /favoris and cart / checkout at /panier.
+- Guest checkout, cash on delivery and delivery fees only from confirmed active rates.
+- Product-level landing pages and campaign attribution are retained.
 
-- Next.js App Router
-- React 19 / TypeScript
-- Supabase Auth + Postgres + Row Level Security
-- Vercel deployment
+## Administration
+- Supabase Auth-protected dashboard and admin_users authorization.
+- Product management: add, edit, publish/hide, stock, images, featured products and shareable product links.
+- Categories, orders, delivery rates, customers inferred from orders, analytics and landing-page builder.
+- Order totals are validated by the existing Supabase RPC; never rely on browser-calculated totals.
 
-## Environment variables
-
-Set these in Vercel for Production, Preview and Development:
-
-- \`NEXT_PUBLIC_SUPABASE_URL\`
-- \`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\`
-
-The public storefront uses the publishable key with RLS. Order submission calls the validated \`create_store_order\` Postgres RPC, which calculates prices and confirmed delivery tariffs on the database side. The application does **not** require a Supabase service-role key in Vercel for this flow. Never expose a service-role key in browser code or a \`NEXT_PUBLIC_\` variable.
+## Stack and configuration
+- Next.js App Router, React 19, TypeScript.
+- Supabase Auth + Postgres + Row Level Security.
+- Vercel project: beardy-wood.
+- Required environment variables: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.
+- Never expose a service-role key in client code or NEXT_PUBLIC variables.
 
 ## Local development
-
-\`\`\`bash
+```bash
 npm install
 npm run dev
-\`\`\`
-
-## Main routes
-
-- \`/\` — storefront, categories and search
-- \`/p/[slug]\` — individual product landing page and order form
-- \`/admin\` — protected administration dashboard
-
-## Admin access
-
-Sign in through Supabase Auth. Access is granted only to accounts present in \`public.admin_users\`; database policies enforce admin permissions. Do not add default passwords or hard-code credentials.
-
-## Orders
-
-The order API calls the existing \`public.create_store_order\` RPC with the product ID and quantity. The database re-reads the active product price and confirmed DHD rate, calculates totals, and creates the order and order items. Delivery rates that are not confirmed remain unavailable at checkout.
+```
 
 ## Deployment
-
-Vercel project: \`beardy-wood\`. Deploy the \`main\` branch to Preview/Staging first, verify the build and checkout, then promote a verified build to Production.
+Preview deployments should be tested before merging to main. Production project currently uses the existing BEARDY Supabase configuration. Confirm real product data, delivery rates, contact details and order flow before promoting a release.
