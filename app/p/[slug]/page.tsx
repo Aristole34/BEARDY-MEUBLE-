@@ -10,7 +10,7 @@ type Props = { params: Promise<{ slug: string }> };
 async function getProduct(slug: string) {
   const { data } = await supabase.from('products')
     .select('id,name,slug,price_dzd,images,description,short_description,specifications,stock_quantity,category_id')
-    .eq('slug', slug).eq('is_active', true).maybeSingle();
+    .eq('slug', slug).eq('is_active', true).eq('storefront_visible', true).maybeSingle();
   return data;
 }
 
