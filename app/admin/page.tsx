@@ -33,7 +33,7 @@ export default function Admin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
-  const [tab, setTab] = useState<'overview' | 'products' | 'orders' | 'delivery' | 'categories'>('overview');
+  const [tab, setTab] = useState<'overview' | 'products' | 'orders' | 'delivery' | 'categories' | 'customers' | 'analytics' | 'landings'>('overview');
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -208,6 +208,9 @@ export default function Admin() {
   const pendingOrders = orders.filter((order) => order.status === 'pending').length;
   const activeProducts = products.filter((product) => product.is_active).length;
   const confirmedRates = rates.filter((rate) => rate.is_active && rate.rate_status === 'confirmed').length;
+  const customerRows = Array.from(new Map(orders.map((order) => [order.phone, order])).values());
+  const deliveredRevenue = orders.filter((order) => order.status === 'delivered').reduce((sum, order) => sum + Number(order.total_dzd || 0), 0);
+  const pendingValue = orders.filter((order) => order.status === 'pending' || order.status === 'confirmed').reduce((sum, order) => sum + Number(order.total_dzd || 0), 0);
 
   return <main className="shell">
     <header className="topbar"><a className="brand" href="/">BEARDY WOOD</a><div className="nav"><span>{user.email}</span><button className="btn light small" onClick={logout}>Déconnexion</button></div></header>
@@ -220,7 +223,7 @@ export default function Admin() {
         <div className="stat"><span className="muted">Tarifs confirmés</span><strong>{confirmedRates}/ {rates.length}</strong></div>
       </div>
       <div className="admin-tabs">
-        {([['overview', 'Vue d’ensemble'], ['products', 'Produits'], ['orders', 'Commandes'], ['delivery', 'Livraison DHD'], ['categories', 'Catégories']] as const).map(([key, label]) => <button key={key} className={tab === key ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(key)}>{label}</button>)}
+        {([['overview', 'Vue d’ensemble'], ['products', 'Produits'], ['orders', 'Commandes'], ['delivery', 'Livraison DHD'], ['categories', 'Catégories'], ['customers', 'Clients'], ['analytics', 'Analytique'], ['landings', 'Landing pages']] as const).map(([key, label]) => <button key={key} className={tab === key ? 'admin-tab active' : 'admin-tab'} onClick={() => setTab(key)}>{label}</button>)}
       </div>
       {message && <div className={messageType === 'error' ? 'notice form-error' : 'notice form-success'} role="status">{message}</div>}
       {loading ? <div className="panel">Chargement des données…</div> : null}
@@ -275,6 +278,10 @@ export default function Admin() {
         <form className="form" onSubmit={addCategory}><div className="admin-grid"><input className="field" placeholder="Nom de la catégorie" value={categoryForm.name} onChange={(event) => setCategoryForm({ ...categoryForm, name: event.target.value })} required /><input className="field" placeholder="Slug (facultatif)" value={categoryForm.slug} onChange={(event) => setCategoryForm({ ...categoryForm, slug: event.target.value })} /></div><button className="btn" disabled={busy}>Ajouter la catégorie</button></form>
         <div className="table-wrap"><table className="table"><thead><tr><th>Nom</th><th>Slug</th><th>État</th></tr></thead><tbody>{categories.map((category) => <tr key={category.id}><td>{category.name}</td><td>{category.slug}</td><td>{category.is_active ? 'Active' : 'Masquée'}</td></tr>)}</tbody></table></div>
       </div>}
+
+      {tab === 'customers' && <div className="panel"><h2>Clients · {customerRows.length}</h2><p className="muted">Clients identifiés à partir des commandes reçues.</p><div className="table-wrap"><table className="table"><thead><tr><th>Client</th><th>Téléphone</th><th>Wilaya / Commune</th><th>Dernière commande</th><th>Commandes</th></tr></thead><tbody>{customerRows.map((customer) => { const count = orders.filter((order) => order.phone === customer.phone).length; return <tr key={customer.phone}><td><strong>{customer.customer_name}</strong></td><td><a className="text-link" href={'tel:' + customer.phone}>{customer.phone}</a></td><td>{customer.wilaya} · {customer.commune}</td><td>{new Date(customer.created_at).toLocaleDateString('fr-FR')}</td><td>{count}</td></tr>; })}</tbody></table></div></div>}
+      {tab === 'analytics' && <><div className="stat-grid"><div className="stat"><span className="muted">Chiffre livré</span><strong>{money(deliveredRevenue)}</strong></div><div className="stat"><span className="muted">Valeur à traiter</span><strong>{money(pendingValue)}</strong></div><div className="stat"><span className="muted">Clients identifiés</span><strong>{customerRows.length}</strong></div><div className="stat"><span className="muted">Taux de confirmation livraison</span><strong>{orders.length ? Math.round(orders.filter((order) => order.status === 'delivered').length / orders.length * 100) + '%' : '—'}</strong></div></div><div className="panel"><h2>Répartition des commandes</h2><div className="table-wrap"><table className="table"><thead><tr><th>Statut</th><th>Nombre</th><th>Valeur totale</th></tr></thead><tbody>{Object.entries(statusLabels).map(([status, label]) => { const rows = orders.filter((order) => order.status === status); return <tr key={status}><td>{label}</td><td>{rows.length}</td><td>{money(rows.reduce((sum, order) => sum + Number(order.total_dzd || 0), 0))}</td></tr>; })}</tbody></table></div></div></>}
+      {tab === 'landings' && <div className="panel"><p className="eyebrow">ACQUISITION & CAMPAGNES</p><h2>Landing Page Builder</h2><p className="muted">Créez des pages publicitaires dédiées à chaque produit, personnalisez le message et suivez les demandes entrantes.</p><div className="admin-actions"><a className="btn" href="/admin/landing-pages">Ouvrir le Landing Page Builder ↗</a><a className="btn light" href="/boutique">Voir la boutique ↗</a></div></div>}
     </section>
     <footer className="footer"><span>BEARDY WOOD · Administration sécurisée par Supabase Auth & RLS</span><a href="/">Retour à la boutique</a></footer>
   </main>;
