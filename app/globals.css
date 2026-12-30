@@ -727,3 +727,66 @@ html{scroll-behavior:smooth}
 .mp-collection-card:hover .mp-round-arrow{box-shadow:0 0 0 5px rgba(59,130,246,.1)}
 @media(max-width:650px){.mp-scroll-orbit{right:13px;bottom:calc(88px + env(safe-area-inset-bottom));width:50px;height:50px}.mp-scroll-progress{height:2px}}
 @media(prefers-reduced-motion:reduce){.mp-scroll-orbit,.mp-scroll-orbit-ring{animation:none!important}.mp-scroll-progress>span{box-shadow:none!important}}
+
+
+/* MP cinematic scroll direction — clean progress rail, no blue dots */
+.mp-editorial-hero-copy .mp-eyebrow:before,
+.mp-section-heading .mp-eyebrow:before{content:none!important;display:none!important}
+.mp-scroll-progress{height:2px;background:rgba(20,22,20,.08);overflow:hidden}
+.mp-scroll-progress>span{background:linear-gradient(90deg,#17231b,#64734a,#b3bca0);box-shadow:0 0 8px rgba(100,115,74,.2)}
+/* More expressive image movement: depth, reveal masks and slow parallax */
+.mp-editorial-hero-visual,.mp-scandi-banner-visual,.mp-collection-image,.mp-interior-card,.mp-editorial-product-media,.mp-material-swatch{isolation:isolate;overflow:hidden}
+.mp-editorial-hero-visual img,.mp-scandi-banner-visual img,.mp-collection-image img,.mp-interior-card img,.mp-editorial-product-media img,.mp-material-swatch img{
+  will-change:transform;
+  transform-origin:50% 50%;
+}
+.mp-editorial-hero-visual img{animation:mp-image-breathe 12s cubic-bezier(.2,.7,.2,1) infinite alternate}
+.mp-scandi-banner-visual img{animation:mp-image-drift 15s cubic-bezier(.2,.7,.2,1) infinite alternate}
+.mp-collection-card .mp-collection-image{clip-path:inset(0 round 18px)}
+.mp-collection-card.mp-motion-reveal .mp-collection-image img,
+.mp-interior-card.mp-motion-reveal img{
+  transform:scale(1.22) translate3d(2.5%,1.5%,0);
+  filter:saturate(.82) contrast(1.04);
+  transition:transform 1.5s cubic-bezier(.16,1,.3,1),filter 1.2s ease;
+}
+.mp-collection-card.mp-motion-visible .mp-collection-image img,
+.mp-interior-card.mp-motion-visible img{
+  transform:scale(1) translate3d(0,0,0);
+  filter:saturate(1) contrast(1);
+}
+.mp-collection-card:nth-child(even).mp-motion-reveal .mp-collection-image img,
+.mp-interior-card:nth-child(even).mp-motion-reveal img{transform:scale(1.2) translate3d(-2%,1%,0)}
+.mp-editorial-product.mp-motion-reveal .mp-editorial-product-media img{
+  transform:scale(1.2) translate3d(0,2%,0);
+  filter:brightness(.9) saturate(.86);
+  transition:transform 1.55s cubic-bezier(.16,1,.3,1),filter 1.1s ease;
+}
+.mp-editorial-product.mp-motion-visible .mp-editorial-product-media img{transform:scale(1);filter:none}
+.mp-material-card.mp-motion-reveal .mp-material-swatch img{transform:scale(1.18);filter:brightness(.9);transition:transform 1.5s cubic-bezier(.16,1,.3,1),filter 1.1s ease}
+.mp-material-card.mp-motion-visible .mp-material-swatch img{transform:scale(1);filter:none}
+.mp-interior-card{transition:transform .7s cubic-bezier(.16,1,.3,1),box-shadow .7s ease}
+.mp-interior-card:hover{transform:translateY(-7px) scale(1.012);box-shadow:0 25px 55px rgba(18,22,18,.16)}
+.mp-collection-card:hover .mp-collection-image img,.mp-interior-card:hover img{transform:scale(1.075) translate3d(0,-1%,0)}
+@keyframes mp-image-breathe{from{transform:scale(1.015) translate3d(-.5%,0,0)}to{transform:scale(1.075) translate3d(.5%,-.6%,0)}}
+@keyframes mp-image-drift{from{transform:scale(1.04) translate3d(1%,0,0)}to{transform:scale(1.12) translate3d(-1%,-.8%,0)}}
+/* Native scroll-linked image parallax where supported; graceful fallback above */
+@supports(animation-timeline:view()){
+ .mp-collection-image img,.mp-interior-card img,.mp-editorial-product-media img,.mp-material-swatch img{
+   animation:mp-scroll-image linear both;
+   animation-timeline:view();
+   animation-range:entry 0% exit 100%;
+ }
+ @keyframes mp-scroll-image{
+   0%{transform:scale(1.2) translate3d(0,5%,0)}
+   50%{transform:scale(1.08) translate3d(0,0,0)}
+   100%{transform:scale(1.18) translate3d(0,-4%,0)}
+ }
+}
+@media(max-width:680px){
+ .mp-editorial-hero-visual img,.mp-scandi-banner-visual img{animation-duration:18s}
+ .mp-interior-card:hover{transform:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .mp-editorial-hero-visual img,.mp-scandi-banner-visual img{animation:none!important}
+ .mp-collection-image img,.mp-interior-card img,.mp-editorial-product-media img,.mp-material-swatch img{animation:none!important;transform:none!important;filter:none!important}
+}
