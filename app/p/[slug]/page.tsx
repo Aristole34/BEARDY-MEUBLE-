@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import OrderForm from './order-form';
 import AddToCartButton from '@/components/add-to-cart-button';
-import ProductGallery from '@/components/product-gallery';
+import ProductGallery from './product-gallery';
 
 type Props = { params: Promise<{ slug: string }> };
 
