@@ -32,8 +32,9 @@ export default async function ProductPage({ params }: Props) {
   if (!product) notFound();
 
   const images = (product.images || []).filter((image: string) => typeof image === 'string' && image.trim());
+  const specLabels: Record<string, string> = { colors: 'Coloris', delivery: 'Livraison', materials: 'Matériaux', dimensions: 'Dimensions' };
   const specs = product.specifications && typeof product.specifications === 'object'
-    ? Object.entries(product.specifications as Record<string, unknown>).filter(([, value]) => typeof value === 'string' || typeof value === 'number')
+    ? Object.entries(product.specifications as Record<string, unknown>).filter(([key, value]) => Boolean(specLabels[key]) && (typeof value === 'string' || typeof value === 'number'))
     : [];
 
   return <main className="bw-product-page">
@@ -52,7 +53,7 @@ export default async function ProductPage({ params }: Props) {
           {Number(product.price_dzd) > 0 ? <div className="bw-detail-price">{Number(product.price_dzd).toLocaleString('fr-DZ')} DA</div> : null}
           {product.short_description ? <p>{product.short_description}</p> : null}
           {product.description ? <p>{product.description}</p> : null}
-          {specs.length ? <div className="spec-list">{specs.map(([key, value]) => <span className="spec-pill" key={key}>{key}: {String(value)}</span>)}</div> : null}
+          {specs.length ? <div className="spec-list">{specs.map(([key, value]) => <span className="spec-pill" key={key}><strong>{specLabels[key]} :</strong> {String(value)}</span>)}</div> : null}
           <div className="bw-detail-actions"><AddToCartButton slug={product.slug} /><Link className="btn" href="/panier">Voir le panier ↗</Link></div>
           {Number(product.price_dzd) > 0 ? <OrderForm productId={product.id} productName={product.name} price={Number(product.price_dzd)} /> : <p className="notice">Contactez-nous pour connaître le prix de ce produit.</p>}
         </div>
