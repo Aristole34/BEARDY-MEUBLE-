@@ -21,7 +21,7 @@ export default async function Home() {
       <nav className="bw-nav" aria-label="Navigation principale">
         <Link href="/boutique">La boutique</Link><a href="#collections">Collections</a><a href="#univers">Notre univers</a><Link href="/admin">Espace pro</Link>
       </nav>
-      <div className="bw-header-actions"><Link href="/boutique" aria-label="Rechercher">⌕</Link><Link className="bw-cart-link" href="/panier">Panier <span>↗</span></Link></div>
+      <div className="bw-header-actions"><Link href="/boutique" aria-label="Rechercher">⌕</Link><Link href="/favoris" aria-label="Favoris">♡</Link><Link className="bw-cart-link" href="/panier">Panier <span>↗</span></Link></div>
     </header>
 
     <section className="bw-hero shell">
