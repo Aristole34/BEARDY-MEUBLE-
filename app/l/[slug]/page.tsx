@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -42,7 +43,7 @@ export default async function LandingPage({ params }: Props) {
   const headline = page.headline || product.name;
   const subheadline = page.subheadline || product.short_description || 'Découvrez les détails de ce modèle et demandez votre commande en quelques instants.';
   const body = page.body || product.description || '';
-  return <main className="dz-landing" style={{ '--dz-accent': accent, '--dz-paper': background } as React.CSSProperties}>
+  return <main className="dz-landing" style={{ '--dz-accent': accent, '--dz-paper': background } as CSSProperties}>
     <LandingTracker pageId={page.id} />
     <header className="dz-lp-header"><Link href="/" className="dz-lp-brand">BEARDY <span>MEUBLE</span></Link><span>Mobilier · Algérie</span><Link className="dz-lp-header-link" href="/boutique">Toute la boutique ↗</Link></header>
     <section className="dz-lp-hero">
