@@ -27,3 +27,56 @@
 @media(max-width:1050px){.daris-admin-page{grid-template-columns:205px minmax(0,1fr);gap:18px;padding:18px}.daris-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.daris-admin-welcome{align-items:flex-start;flex-direction:column}.daris-admin-quick{width:100%}}
 @media(max-width:700px){.daris-admin-page{display:block;padding:12px 12px 24px}.daris-admin-sidebar{position:relative;top:auto;min-height:0;margin-bottom:17px;padding:12px;border-radius:14px}.daris-admin-brand{padding:2px 5px 12px}.daris-admin-nav-label,.daris-admin-sidebar-bottom{display:none}.daris-admin-nav{display:flex;gap:5px;overflow-x:auto;padding-top:10px;scrollbar-width:none}.daris-admin-nav::-webkit-scrollbar{display:none}.daris-admin-nav button{flex:0 0 auto;width:auto;padding:10px 11px;white-space:nowrap;font-size:10px}.daris-admin-nav button span{font-size:14px}.daris-admin-top{align-items:flex-start;flex-direction:column;padding-bottom:14px}.daris-admin-top h1{font-size:35px}.daris-admin-top-actions{width:100%}.daris-admin-top-actions a,.daris-admin-top-actions button{flex:1}.daris-admin-stats{gap:9px}.daris-admin-stats article{min-height:100px;padding:14px}.daris-admin-stats article>b{font-size:23px}.daris-admin-shortcuts{grid-template-columns:1fr}.daris-admin-panel{padding:16px;border-radius:13px}.daris-admin-section-head{align-items:flex-start;flex-direction:column}.daris-admin-order-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.daris-admin-order-row .daris-admin-pill{grid-column:1/-1}.daris-admin-landing-row{align-items:flex-start;flex-wrap:wrap}.daris-admin-landing-row>div{width:100%}.daris-admin-table-wrap table{min-width:590px}}
 @media(prefers-reduced-motion:reduce){.daris-admin-page *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* DARIS glass refinement — layered glass, precise sidebar and motion */
+.daris-admin-page{position:relative;isolation:isolate;background:radial-gradient(ellipse at 12% 8%,rgba(204,190,165,.30),transparent 32%),radial-gradient(ellipse at 92% 84%,rgba(154,166,128,.16),transparent 30%),linear-gradient(145deg,#f5f3ee 0%,#eeece5 100%);background-attachment:fixed}
+.daris-admin-sidebar{z-index:5;overflow:hidden;background:linear-gradient(155deg,rgba(39,41,34,.88),rgba(30,32,28,.94));border:1px solid rgba(255,255,255,.17);box-shadow:0 24px 65px rgba(31,32,27,.18),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%)}
+.daris-admin-sidebar:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(130deg,rgba(255,255,255,.10),transparent 35%,transparent 72%,rgba(214,195,168,.07));border-radius:inherit}
+.daris-admin-brand,.daris-admin-nav,.daris-admin-nav-label,.daris-admin-sidebar-bottom{position:relative;z-index:1}
+.daris-admin-nav{gap:7px}
+.daris-admin-nav button{position:relative;min-height:44px;border:1px solid transparent;border-radius:12px;padding:0 13px;overflow:hidden;transition:background .28s cubic-bezier(.2,.8,.2,1),border-color .28s,transform .28s,box-shadow .28s}
+.daris-admin-nav button:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2px;border-radius:9px;background:#d6c3a8;opacity:0;transform:scaleY(.4);transition:opacity .25s,transform .25s}
+.daris-admin-nav button.active{background:linear-gradient(110deg,rgba(214,195,168,.20),rgba(255,255,255,.075));border-color:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 20px rgba(0,0,0,.08);color:#fff}
+.daris-admin-nav button.active:before{opacity:1;transform:scaleY(1)}
+.daris-admin-nav button.active span{color:#e6d1b2}
+.daris-admin-nav button:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.10);transform:translateX(3px)}
+.daris-admin-top{position:relative;padding:17px 20px 22px;margin:0 0 2px;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:rgba(255,254,250,.55);box-shadow:0 12px 34px rgba(47,43,34,.045),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%)}
+.daris-admin-top-actions a,.daris-admin-top-actions button{min-height:42px;padding:0 17px;border-radius:12px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .25s,border-color .25s}
+.daris-admin-top-actions a:hover,.daris-admin-top-actions button:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(38,35,28,.10)}
+.daris-admin-top-actions button{background:linear-gradient(145deg,#303129,#1f211d);box-shadow:0 5px 14px rgba(31,32,27,.16)}
+.daris-admin-welcome{padding:8px 4px 3px}
+.daris-admin-stats article,.daris-admin-shortcuts button,.daris-admin-panel{position:relative;overflow:hidden;background:rgba(255,254,250,.68);border:1px solid rgba(255,255,255,.88);box-shadow:0 12px 35px rgba(49,44,35,.055),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);transition:transform .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s,border-color .32s}
+.daris-admin-stats article:before,.daris-admin-shortcuts button:before,.daris-admin-panel:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 38%);opacity:.75}
+.daris-admin-stats article:hover,.daris-admin-shortcuts button:hover,.daris-admin-panel:hover{border-color:rgba(194,174,146,.65);box-shadow:0 18px 42px rgba(49,44,35,.09),inset 0 1px 0 rgba(255,255,255,.98)}
+.daris-admin-stats article:hover{transform:translateY(-3px)}
+.daris-admin-shortcuts button:hover{transform:translateY(-4px)}
+.daris-admin-panel{border-radius:18px}
+.daris-admin-panel>*{position:relative;z-index:1}
+.daris-admin-stats article>*,.daris-admin-shortcuts button>*{position:relative;z-index:1}
+.daris-admin-quick button,.daris-admin-primary,.daris-admin-section-head>a,.daris-admin-section-head>button{border-radius:12px;transition:transform .25s,box-shadow .25s,background .25s}
+.daris-admin-quick button:hover,.daris-admin-primary:hover,.daris-admin-section-head>a:hover,.daris-admin-section-head>button:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(42,38,30,.10)}
+.daris-admin-search,.daris-admin-table-wrap,.daris-admin-panel-inner{border-radius:13px}
+.daris-admin-search{background:rgba(255,255,255,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.daris-admin-table-wrap{background:rgba(255,255,255,.34);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.daris-admin-table-wrap th{background:rgba(238,234,225,.76)}
+.daris-admin-table-wrap tbody tr{transition:background .2s}
+.daris-admin-table-wrap tbody tr:hover{background:rgba(239,235,226,.55)}
+.daris-admin-landing-row{transition:background .2s,padding .2s}
+.daris-admin-landing-row:hover{padding-left:8px;padding-right:8px;background:rgba(241,237,229,.55)}
+.daris-admin-order-row{transition:background .2s,padding .2s}
+.daris-admin-order-row:hover{padding-left:8px;padding-right:8px;background:rgba(241,237,229,.55)}
+.daris-admin-pill{background:rgba(237,233,224,.78);border-color:rgba(215,207,193,.85)}
+.daris-admin-footer{letter-spacing:.1em}
+@keyframes daris-enter{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+.daris-admin-main{animation:daris-enter .55s cubic-bezier(.2,.8,.2,1) both}
+.daris-admin-sidebar{animation:daris-enter .48s cubic-bezier(.2,.8,.2,1) both}
+.daris-admin-stats article:nth-child(2){animation-delay:.05s}
+.daris-admin-stats article:nth-child(3){animation-delay:.1s}
+.daris-admin-stats article:nth-child(4){animation-delay:.15s}
+.daris-admin-stats article{animation:daris-enter .55s cubic-bezier(.2,.8,.2,1) both}
+.daris-admin-shortcuts button{animation:daris-enter .6s cubic-bezier(.2,.8,.2,1) both}
+.daris-admin-shortcuts button:nth-child(2){animation-delay:.06s}
+.daris-admin-shortcuts button:nth-child(3){animation-delay:.12s}
+@media(max-width:700px){.daris-admin-sidebar{background:linear-gradient(145deg,rgba(39,41,34,.94),rgba(30,32,28,.97));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}.daris-admin-nav button{min-height:40px}.daris-admin-top{padding:15px;border-radius:15px}.daris-admin-top-actions a,.daris-admin-top-actions button{min-height:40px}.daris-admin-panel{border-radius:15px}}
+@media(prefers-reduced-motion:reduce){.daris-admin-main,.daris-admin-sidebar,.daris-admin-stats article,.daris-admin-shortcuts button{animation:none!important}.daris-admin-page *{transition:none!important}}
