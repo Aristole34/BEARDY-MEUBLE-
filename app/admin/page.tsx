@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import AdminBottomNav from './_components/AdminBottomNav';
 
 type AdminTab = 'overview' | 'products' | 'orders' | 'delivery' | 'categories' | 'customers' | 'analytics' | 'landings';
 const ADMIN_TABS: AdminTab[] = ['overview', 'products', 'orders', 'delivery', 'categories', 'customers', 'analytics', 'landings'];
@@ -405,5 +406,6 @@ export default function Admin() {
       </section>
       <footer className="mp-admin-footer">MP PROFESSIONNEL MEUBLES <span>· Administration sécurisée par Supabase Auth & RLS</span></footer>
     </div>
+    <AdminBottomNav />
   </main>;
 }
