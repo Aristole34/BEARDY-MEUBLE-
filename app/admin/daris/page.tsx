@@ -25,7 +25,7 @@ const sections: { id: Section; icon: string; label: string }[] = [
 const money = (value: number | null | undefined) => Number(value || 0).toLocaleString("fr-FR") + " DA";
 const statusLabel: Record<string, string> = { pending: "En attente", confirmed: "Confirmée", preparing: "En préparation", shipped: "Expédiée", delivered: "Livrée", cancelled: "Annulée", returned: "Retournée", needs_delivery_quote: "Livraison à confirmer" };
 
-export default function DarisAdminClonePage() {
+export default function MPAdminWorkspace() {
   const router = useRouter();
   const [section, setSection] = useState<Section>("overview");
   const [ready, setReady] = useState(false);
@@ -99,7 +99,7 @@ export default function DarisAdminClonePage() {
   return (
     <main className="daris-admin-page">
       <aside className="daris-admin-sidebar">
-        <Link href="/admin/daris" className="daris-admin-brand"><span className="daris-admin-mark">d.</span><span><b>DARIS</b><small>CENTRE DE CONTRÔLE</small></span></Link>
+        <Link href="/admin/daris" className="daris-admin-brand"><span className="daris-admin-mark">MP</span><span><b>MP</b><small>MEUBLE PROFESSIONNEL</small></span></Link>
         <p className="daris-admin-nav-label">ESPACE DE TRAVAIL</p>
         <nav className="daris-admin-nav">
           {sections.map((item) => <button type="button" key={item.id} className={section === item.id ? "active" : ""} onClick={() => go(item.id)}><span>{item.icon}</span>{item.label}</button>)}
@@ -134,7 +134,7 @@ export default function DarisAdminClonePage() {
         {section === "delivery" && <section className="daris-admin-panel"><div className="daris-admin-section-head"><div><p className="daris-admin-eyebrow">LOGISTIQUE</p><h2>Tarifs de livraison</h2></div><Link href="/admin/delivery">Gérer les tarifs ↗</Link></div><div className="daris-admin-table-wrap"><table><thead><tr><th>Wilaya</th><th>Domicile</th><th>Stopdesk</th><th>État</th></tr></thead><tbody>{rates.map((r) => <tr key={r.id}><td>{r.wilaya}</td><td>{r.home_fee_dzd == null ? "À confirmer" : money(r.home_fee_dzd)}</td><td>{r.stopdesk_fee_dzd == null ? "À confirmer" : money(r.stopdesk_fee_dzd)}</td><td>{r.is_active ? "Actif" : r.rate_status || "À vérifier"}</td></tr>)}</tbody></table></div></section>}
         {section === "customers" && <section className="daris-admin-panel"><div className="daris-admin-section-head"><div><p className="daris-admin-eyebrow">RELATION CLIENT</p><h2>Base clients ({customers.length})</h2></div><Link href="/admin/customers">Ouvrir la base clients ↗</Link></div><div className="daris-admin-table-wrap"><table><thead><tr><th>Client</th><th>Téléphone</th><th>Wilaya</th><th>Dernière commande</th><th>Contact</th></tr></thead><tbody>{customers.map((o) => <tr key={o.id}><td>{o.customer_name}</td><td>{o.phone}</td><td>{o.wilaya}</td><td>{new Date(o.created_at).toLocaleDateString("fr-FR")}</td><td><a href={"https://wa.me/213" + String(o.phone || "").replace(/^0/, "").replace(/\D/g, "")} target="_blank" rel="noreferrer">WhatsApp ↗</a></td></tr>)}</tbody></table></div></section>}
         {section === "analytics" && <section className="daris-admin-panel"><p className="daris-admin-eyebrow">PILOTAGE COMMERCIAL</p><h2>Analytique du magasin</h2><div className="daris-admin-stats"><article><span>Commandes suivies</span><b>{orders.length}</b></article><article><span>Valeur confirmée / en cours</span><b>{money(revenue)}</b></article><article><span>Taux de livraison</span><b>{orders.length ? Math.round(delivered.length / orders.length * 100) : 0}%</b></article><article><span>Produits en rupture</span><b>{products.filter((p) => Number(p.stock_quantity || 0) <= 0).length}</b></article></div><div className="daris-admin-panel-inner"><h3>Répartition des commandes</h3>{Object.entries(statusLabel).map(([key, label]) => { const count = orders.filter((o) => o.status === key).length; const percent = orders.length ? Math.round(count / orders.length * 100) : 0; return <div className="daris-admin-progress" key={key}><div><b>{label}</b><span>{count} · {percent}%</span></div><div><i style={{ width: percent + "%" }}/></div></div>; })}</div></section>}
-        <footer className="daris-admin-footer">MP PROFESSIONNEL MEUBLES <span>· Administration sécurisée par Supabase Auth & RLS</span></footer>
+        <footer className="daris-admin-footer">MP MEUBLE PROFESSIONNEL <span>· Administration sécurisée par Supabase Auth & RLS</span></footer>
       </div>
     </main>
   );
