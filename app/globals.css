@@ -2160,3 +2160,81 @@ body:has(.admin.shell) .mp-mobile-bottom-nav{display:none!important}
  .mp-admin-main .table td .admin-actions .btn{min-height:34px;padding:7px 11px}
 }
 @media(prefers-reduced-motion:reduce){.mp-admin-main :is(a.btn,button.btn){transition:none!important}}
+
+
+/* MP ADMIN — continuous liquid-glass surface system (all sections, not only shortcuts) */
+.mp-admin-shell{
+  position:relative;isolation:isolate;min-height:100vh;
+  background:
+    radial-gradient(ellipse at 82% 4%,rgba(196,211,174,.34),transparent 34%),
+    radial-gradient(ellipse at 8% 35%,rgba(255,255,255,.72),transparent 35%),
+    linear-gradient(145deg,#e9ebe6 0%,#e4e8e1 48%,#eef0eb 100%);
+}
+.mp-admin-shell:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.32;
+  background:radial-gradient(circle at 18% 18%,rgba(255,255,255,.9),transparent 24%),radial-gradient(circle at 78% 76%,rgba(176,193,151,.22),transparent 30%);
+}
+.mp-admin-sidebar{
+  background:linear-gradient(155deg,rgba(255,255,255,.66),rgba(241,245,235,.48))!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.55);backdrop-filter:blur(30px) saturate(1.55);
+  border:1px solid rgba(255,255,255,.82)!important;
+}
+.mp-admin-main .panel,.mp-admin-main .stat,.mp-admin-main .mp-reminder,
+.mp-admin-main .admin-login,.mp-admin-main .table-wrap,.mp-admin-main .mp-order-row{
+  background:linear-gradient(145deg,rgba(255,255,255,.69),rgba(246,249,242,.43))!important;
+  border:1px solid rgba(255,255,255,.84)!important;
+  box-shadow:0 14px 34px rgba(42,54,35,.075),0 3px 9px rgba(42,54,35,.035),inset 0 1.5px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.25)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.42);backdrop-filter:blur(22px) saturate(1.42);
+}
+.mp-admin-main .panel{border-radius:26px!important}
+.mp-admin-main .stat{border-radius:23px!important}
+.mp-admin-main .admin-grid{
+  background:linear-gradient(145deg,rgba(255,255,255,.45),rgba(237,242,231,.34))!important;
+  border:1px solid rgba(255,255,255,.78)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 15px rgba(45,57,37,.035)!important;
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.mp-admin-main .field,.mp-admin-main input:not([type=checkbox]):not([type=radio]),
+.mp-admin-main textarea,.mp-admin-main select{
+  background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(245,248,241,.56))!important;
+  border:1px solid rgba(255,255,255,.92)!important;border-radius:16px!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.96),0 5px 13px rgba(40,52,32,.045)!important;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.mp-admin-main .field:focus,.mp-admin-main input:focus,.mp-admin-main textarea:focus,.mp-admin-main select:focus{
+  background:rgba(255,255,255,.88)!important;border-color:rgba(143,164,103,.72)!important;
+  box-shadow:0 0 0 4px rgba(125,149,83,.13),0 7px 18px rgba(40,52,32,.07),inset 0 1px 0 #fff!important;
+}
+.mp-admin-main .table-wrap{overflow:auto;border-radius:21px!important}
+.mp-admin-main .table th{background:rgba(224,231,216,.54)!important;backdrop-filter:blur(12px)}
+.mp-admin-main .table td{background:rgba(255,255,255,.12)}
+.mp-admin-main .table tbody tr:hover{background:rgba(224,234,211,.42)!important}
+.mp-admin-main .notice,.mp-admin-main .form-success,.mp-admin-main .form-error{
+  background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.9)!important;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.mp-admin-main .mp-admin-topbar,.mp-admin-main .topbar{
+  background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.68);
+  border-radius:22px;padding:10px 15px;margin-bottom:24px;
+  box-shadow:0 8px 24px rgba(42,54,35,.045),inset 0 1px rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);
+}
+.mp-admin-main .mp-reminder{border-radius:19px!important;transition:transform .22s,box-shadow .22s,background .22s}
+.mp-admin-main .mp-reminder:hover{transform:translateY(-3px);background:rgba(255,255,255,.78)!important}
+.mp-admin-bottom-nav{
+  background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(232,239,225,.57))!important;
+  border:1px solid rgba(255,255,255,.94)!important;
+  box-shadow:0 18px 44px rgba(32,44,27,.17),inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(130,148,104,.14)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.7)!important;backdrop-filter:blur(30px) saturate(1.7)!important;
+}
+.mp-admin-bottom-nav a{border:1px solid transparent;transition:all .22s cubic-bezier(.2,.8,.2,1)}
+.mp-admin-bottom-nav a.active{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(222,233,207,.8))!important;border-color:rgba(255,255,255,.95);box-shadow:0 5px 14px rgba(52,68,37,.1),inset 0 1px #fff}
+.mp-admin-bottom-nav a.add{background:linear-gradient(145deg,rgba(130,151,87,.98),rgba(76,99,47,.98))!important;border:1px solid rgba(255,255,255,.65);box-shadow:0 7px 16px rgba(63,82,39,.22),inset 0 1.5px rgba(255,255,255,.45)}
+.mp-admin-main .btn.light{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(229,236,220,.58))!important;border:1px solid rgba(255,255,255,.94)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+@media(max-width:650px){
+ .mp-admin-main .mp-admin-topbar,.mp-admin-main .topbar{margin:0 0 17px;border-radius:18px;padding:9px 12px}
+ .mp-admin-main .panel,.mp-admin-main .stat{background:linear-gradient(145deg,rgba(255,255,255,.73),rgba(243,247,238,.53))!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ .mp-admin-main .panel,.mp-admin-main .stat,.mp-admin-main .field,.mp-admin-bottom-nav,.mp-admin-sidebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(248,250,245,.96)!important}
+}
