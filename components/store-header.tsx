@@ -59,6 +59,8 @@ export default function StoreHeader() {
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  // The storefront navigation must never appear inside the admin workspace.
+  if (pathname.startsWith('/admin')) return null;
   const items = [
     { href: '/', label: 'Home', icon: Home, active: pathname === '/' },
     { href: '/boutique', label: 'Boutique', icon: Store, active: pathname.startsWith('/boutique') || pathname.startsWith('/p/') },
