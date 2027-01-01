@@ -45,6 +45,8 @@ export default function Admin() {
   const [messageType, setMessageType] = useState<'error' | 'success'>('success');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [productSearch, setProductSearch] = useState('');
+  const [orderSearch, setOrderSearch] = useState('');
 
   const notify = (text: string, type: 'error' | 'success' = 'success') => {
     setMessage(text);
@@ -181,6 +183,12 @@ export default function Admin() {
     catch { notify(url, 'success'); }
   }
 
+  async function toggleCategory(category: Category) {
+    const { error } = await supabase.from('categories').update({ is_active: !category.is_active }).eq('id', category.id);
+    if (error) notify('État de la catégorie non modifié : ' + error.message, 'error');
+    else { notify(category.is_active ? 'Catégorie masquée.' : 'Catégorie activée.'); await loadData(); }
+  }
+
   async function addCategory(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const slug = slugify(categoryForm.slug || categoryForm.name);
@@ -261,12 +269,12 @@ export default function Admin() {
       {message && <div className={messageType === 'error' ? 'notice form-error' : 'notice form-success'} role="status">{message}</div>}
       {loading ? <div className="panel">Chargement des données…</div> : null}
 
-      {tab === 'overview' && <div className="mp-overview-grid">
+      {tab === 'overview' && <><div className="panel mp-quick-actions"><div className="mp-panel-head"><div><span className="eyebrow">ACCÈS RAPIDE</span><h2>Actions de gestion</h2></div></div><div className="admin-actions"><button className="btn" onClick={() => { setTab('products'); setEditingId(null); setForm(emptyForm); }}>＋ Ajouter un produit</button><button className="btn light" onClick={() => setTab('orders')}>▣ Traiter les commandes ({pendingOrders})</button><button className="btn light" onClick={() => setTab('categories')}>◫ Gérer les catégories</button><button className="btn light" onClick={() => setTab('delivery')}>⌖ Tarifs DHD</button><a className="btn light" href="/admin/landing-pages">↗ Créer une page publicitaire</a></div></div><div className="mp-overview-grid">
         <div className="panel mp-sales-panel"><div className="mp-panel-head"><div><span className="eyebrow">PERFORMANCE</span><h2>Activité des commandes</h2></div><span className="mp-panel-chip">Données réelles</span></div><div className="mp-chart-legend"><span><i/>Commandes reçues</span><b>{orders.length} au total</b></div><div className="mp-bars">{(['pending','confirmed','preparing','shipped','delivered','cancelled'] as const).map((status)=>{const count=orders.filter(o=>o.status===status).length;const pct=orders.length?Math.max(7,count/orders.length*100):7;return <div className="mp-bar-col" key={status}><b>{count}</b><div className="mp-bar-track"><i style={{height:pct+'%'}}/></div><small>{({pending:'Attente',confirmed:'Confirmée',preparing:'Prépa.',shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée'} as Record<string,string>)[status]}</small></div>})}</div><div className="mp-chart-foot"><span>Revenu livré</span><b>{money(deliveredRevenue)}</b></div></div>
         <div className="panel mp-reminder-panel"><div className="mp-panel-head"><h2>À traiter</h2><span className="mp-reminder-dot"/></div><div className="mp-reminder"><span>⌁</span><div><b>{pendingOrders} commande(s) en attente</b><small>À confirmer avec les clients</small></div><button onClick={()=>setTab('orders')}>Voir →</button></div><div className="mp-reminder"><span>▤</span><div><b>{products.filter(p=>p.stock_quantity>0&&p.stock_quantity<=5).length} produits en stock faible</b><small>Vérifiez les quantités disponibles</small></div><button onClick={()=>setTab('products')}>Voir →</button></div><div className="mp-reminder"><span>⌖</span><div><b>{rates.length-confirmedRates} tarifs à vérifier</b><small>Livraison DHD · wilayas</small></div><button onClick={()=>setTab('delivery')}>Voir →</button></div></div>
         <div className="panel mp-recent-panel"><div className="mp-panel-head"><h2>Commandes récentes</h2><button className="mp-text-action" onClick={()=>setTab('orders')}>Toutes les commandes ↗</button></div>{orders.slice(0,5).map(order=><div className="mp-order-row" key={order.id}><span className="mp-order-icon">▣</span><div><b>Commande #{order.order_number}</b><small>{order.customer_name} · {order.wilaya}</small></div><strong>{money(order.total_dzd)}</strong><span className={'status '+(order.status==='delivered'?'success':order.status==='pending'?'warn':'')}>{statusLabels[order.status]||order.status}</span></div>)}{!orders.length&&<p className="muted">لا توجد طلبات بعد.</p>}</div>
         <div className="panel mp-top-products"><div className="mp-panel-head"><h2>منتجات المتجر</h2><button className="mp-text-action" onClick={()=>setTab('products')}>إدارة المنتجات ↗</button></div>{products.slice(0,5).map(product=><div className="mp-product-row" key={product.id}>{product.images?.[0]?<img src={product.images[0]} alt="" />:<span className="mp-product-placeholder">MP</span>}<div><b>{product.name}</b><small>{product.is_active&&product.storefront_visible?'منشور في المتجر':'غير منشور'}</small></div><strong>{money(product.price_dzd)}</strong></div>)}{!products.length&&<p className="muted">أضف أول منتج للكتالوج.</p>}</div>
-      </div>}
+      </div></>}
 
       {tab === 'products' && <>
         <div className="panel">
@@ -292,15 +300,17 @@ export default function Admin() {
           </form>
         </div>
         <div className="panel"><h2>Catalogue · {products.length} produits</h2>
+          <label className="field-label">Rechercher un produit<input className="field" type="search" value={productSearch} onChange={(event) => setProductSearch(event.target.value)} placeholder="Nom, référence ou slug…" /></label>
           <div className="table-wrap"><table className="table"><thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
-            {products.map((product) => <tr key={product.id}><td><strong>{product.name}</strong><br/><span className="muted">/{product.slug}</span></td><td>{money(product.price_dzd)}</td><td>{product.stock_quantity === 0 ? 'Non suivi' : product.stock_quantity}</td><td><span className={product.is_active && product.storefront_visible ? 'status success' : 'status warn'}>{!product.is_active ? 'Désactivé' : product.storefront_visible ? 'Visible en boutique' : 'À vérifier'}</span></td><td><div className="admin-actions"><button className="btn light small" onClick={() => editProduct(product)}>Modifier</button><button className="btn light small" onClick={() => { window.location.href='/admin/landing-pages'; }}>Page publicitaire</button><button className="btn light small" onClick={() => copyLink(product.slug)}>Lien produit</button><button className="btn light small" onClick={() => toggleProduct(product)}>{product.is_active ? 'Masquer' : 'Publier'}</button><button className="btn light small" onClick={() => deleteProduct(product)}>Supprimer</button></div></td></tr>)}
+            {products.filter((product) => `${product.name} ${product.slug} ${product.sku || ''}`.toLowerCase().includes(productSearch.toLowerCase())).map((product) => <tr key={product.id}><td><strong>{product.name}</strong><br/><span className="muted">/{product.slug}</span></td><td>{money(product.price_dzd)}</td><td>{product.stock_quantity === 0 ? 'Non suivi' : product.stock_quantity}</td><td><span className={product.is_active && product.storefront_visible ? 'status success' : 'status warn'}>{!product.is_active ? 'Désactivé' : product.storefront_visible ? 'Visible en boutique' : 'À vérifier'}</span></td><td><div className="admin-actions"><button className="btn light small" onClick={() => editProduct(product)}>Modifier</button><a className="btn light small" href={'/admin/landing-pages?product=' + encodeURIComponent(product.id)}>Page publicitaire</a><button className="btn light small" onClick={() => copyLink(product.slug)}>Lien produit</button><button className="btn light small" onClick={() => toggleProduct(product)}>{product.is_active ? 'Masquer' : 'Publier'}</button><button className="btn light small" onClick={() => deleteProduct(product)}>Supprimer</button></div></td></tr>)}
           </tbody></table></div>
         </div>
       </>}
 
       {tab === 'orders' && <div className="panel"><h2>Commandes · {orders.length}</h2>
+        <label className="field-label">Rechercher une commande<input className="field" type="search" value={orderSearch} onChange={(event) => setOrderSearch(event.target.value)} placeholder="Numéro, client, téléphone ou wilaya…" /></label>
         <div className="table-wrap"><table className="table"><thead><tr><th>N°</th><th>Client</th><th>Livraison</th><th>Articles</th><th>Total</th><th>Statut</th></tr></thead><tbody>
-          {orders.map((order) => <tr key={order.id}><td>#{order.order_number}<br/><span className="muted">{new Date(order.created_at).toLocaleDateString('fr-FR')}</span></td><td>{order.customer_name}<br/><a className="text-link" href={'tel:' + order.phone}>{order.phone}</a></td><td>{order.wilaya} · {order.commune}<br/><span className="muted">{order.delivery_address}</span></td><td>{(order.order_items || []).map((item, index) => <div key={index}>{item.product_name} × {item.quantity}</div>)}</td><td>{money(order.total_dzd)}</td><td><select className="field" value={order.status} onChange={(event) => updateOrder(order, event.target.value)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></td></tr>)}
+          {orders.filter((order) => `${order.order_number} ${order.customer_name} ${order.phone} ${order.wilaya} ${order.commune}`.toLowerCase().includes(orderSearch.toLowerCase())).map((order) => <tr key={order.id}><td>#{order.order_number}<br/><span className="muted">{new Date(order.created_at).toLocaleDateString('fr-FR')}</span></td><td>{order.customer_name}<br/><a className="text-link" href={'tel:' + order.phone}>{order.phone}</a></td><td>{order.wilaya} · {order.commune}<br/><span className="muted">{order.delivery_address}</span></td><td>{(order.order_items || []).map((item, index) => <div key={index}>{item.product_name} × {item.quantity}</div>)}</td><td>{money(order.total_dzd)}</td><td><select className="field" value={order.status} onChange={(event) => updateOrder(order, event.target.value)}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></td></tr>)}
         </tbody></table></div>
       </div>}
 
@@ -312,7 +322,7 @@ export default function Admin() {
 
       {tab === 'categories' && <div className="panel"><h2>Catégories</h2>
         <form className="form" onSubmit={addCategory}><div className="admin-grid"><input className="field" placeholder="Nom de la catégorie" value={categoryForm.name} onChange={(event) => setCategoryForm({ ...categoryForm, name: event.target.value })} required /><input className="field" placeholder="Slug (facultatif)" value={categoryForm.slug} onChange={(event) => setCategoryForm({ ...categoryForm, slug: event.target.value })} /></div><button className="btn" disabled={busy}>Ajouter la catégorie</button></form>
-        <div className="table-wrap"><table className="table"><thead><tr><th>Nom</th><th>Slug</th><th>État</th></tr></thead><tbody>{categories.map((category) => <tr key={category.id}><td>{category.name}</td><td>{category.slug}</td><td>{category.is_active ? 'Active' : 'Masquée'}</td></tr>)}</tbody></table></div>
+        <div className="table-wrap"><table className="table"><thead><tr><th>Nom</th><th>Slug</th><th>État</th><th>Action</th></tr></thead><tbody>{categories.map((category) => <tr key={category.id}><td>{category.name}</td><td>{category.slug}</td><td>{category.is_active ? 'Active' : 'Masquée'}</td><td><button className="btn light small" onClick={() => toggleCategory(category)}>{category.is_active ? 'Masquer' : 'Activer'}</button></td></tr>)}</tbody></table></div>
       </div>}
 
       {tab === 'customers' && <div className="panel"><h2>Clients · {customerRows.length}</h2><p className="muted">Clients identifiés à partir des commandes reçues.</p><div className="table-wrap"><table className="table"><thead><tr><th>Client</th><th>Téléphone</th><th>Wilaya / Commune</th><th>Dernière commande</th><th>Commandes</th></tr></thead><tbody>{customerRows.map((customer) => { const count = orders.filter((order) => order.phone === customer.phone).length; return <tr key={customer.phone}><td><strong>{customer.customer_name}</strong></td><td><a className="text-link" href={'tel:' + customer.phone}>{customer.phone}</a></td><td>{customer.wilaya} · {customer.commune}</td><td>{new Date(customer.created_at).toLocaleDateString('fr-FR')}</td><td>{count}</td></tr>; })}</tbody></table></div></div>}
