@@ -2067,3 +2067,48 @@ body:has(.admin.shell) .mp-mobile-bottom-nav{display:none!important}
   .mp-admin-main .table tbody tr{border-radius:17px;padding:12px;background:linear-gradient(145deg,#fff,#f5f7f1);box-shadow:0 7px 17px rgba(35,47,29,.06),inset 0 1px #fff}
 }
 @media(prefers-reduced-motion:reduce){.mp-admin-sidebar *,.mp-admin-main .btn,.mp-admin-main .field{transition:none!important}}
+
+
+/* Final MP admin alignment with the storefront design system */
+.mp-admin-shell{background:radial-gradient(ellipse at 78% 0%,rgba(198,211,185,.22),transparent 31%),linear-gradient(145deg,#e7e8e6,#eceeea 62%,#e4e7e2)}
+.mp-admin-sidebar{border-radius:0 28px 28px 0;background:linear-gradient(155deg,rgba(250,251,248,.96),rgba(238,241,234,.91));box-shadow:10px 0 34px rgba(34,44,29,.055),inset -1px 0 rgba(255,255,255,.9)}
+.mp-admin-main .admin-head{border:0;margin-bottom:18px;padding:3px 0 18px}
+.mp-admin-main .admin-head h1{font-family:'DM Sans',sans-serif;font-weight:650;letter-spacing:-.065em;color:#20251d}
+.mp-admin-main .admin-head .eyebrow{font-size:9px;letter-spacing:.17em;color:#75834e}
+.mp-admin-main .admin-head .muted{font-size:11px;color:#81877b}
+.mp-admin-main .admin-head .admin-actions .btn{border-radius:999px}
+.mp-admin-main .stat-grid{gap:14px}
+.mp-admin-main .stat{border-radius:24px;padding:19px 20px}
+.mp-admin-main .panel{border-radius:25px;padding:23px;background:linear-gradient(145deg,rgba(255,255,255,.93),rgba(247,249,244,.83));box-shadow:0 11px 30px rgba(38,48,32,.055),inset 0 1.5px 0 #fff}
+.mp-admin-main .panel>h2,.mp-admin-main .panel .mp-panel-head h2{font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;letter-spacing:-.035em;color:#292f24}
+.mp-admin-main .panel>h2{margin:0 0 18px}
+.mp-admin-main .field-label{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin:0 0 16px;font-size:10px;font-weight:700;letter-spacing:.015em;color:#555f49}
+.mp-admin-main .admin-grid{padding:18px;gap:0 18px;border-radius:22px;background:linear-gradient(145deg,rgba(242,245,237,.93),rgba(255,255,255,.76));border:1px solid rgba(255,255,255,.98);box-shadow:inset 0 1px 0 #fff}
+.mp-admin-main .field{width:100%;min-height:48px;padding:12px 15px;border-radius:16px;border:1px solid rgba(215,222,205,.95);background:linear-gradient(150deg,#fff,#f8f9f5);color:#252b20;font-size:12px;box-shadow:0 3px 8px rgba(35,45,28,.035),inset 0 1px 0 #fff;transition:border-color .2s,box-shadow .2s,transform .2s}
+.mp-admin-main textarea.field{min-height:112px;line-height:1.65;border-radius:17px}
+.mp-admin-main select.field{appearance:none;padding-right:38px;background-image:linear-gradient(45deg,transparent 50%,#738253 50%),linear-gradient(135deg,#738253 50%,transparent 50%),linear-gradient(145deg,#fff,#f8f9f5);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px,0 0;background-size:5px 5px,5px 5px,100% 100%;background-repeat:no-repeat}
+.mp-admin-main .field:focus{outline:0;border-color:#93a46b;box-shadow:0 0 0 4px rgba(113,135,70,.13),0 5px 13px rgba(44,59,31,.05),inset 0 1px #fff;transform:translateY(-1px)}
+.mp-admin-main .admin-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0}
+.mp-admin-main .admin-actions>label{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid rgba(255,255,255,.96);border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(239,242,234,.86));box-shadow:0 3px 9px rgba(37,47,29,.04),inset 0 1px #fff;color:#5e6752;font-size:9px;font-weight:650}
+.mp-admin-main input[type=checkbox]{accent-color:#60783b;width:16px;height:16px}
+.mp-admin-main .btn{border-radius:999px;min-height:43px;padding:11px 19px}
+.mp-admin-main .btn.light{border-radius:999px}
+.mp-admin-main .form>.admin-actions:last-of-type{padding-top:13px;border-top:1px solid rgba(126,141,103,.13)}
+.mp-admin-main .table-wrap{border-radius:21px;overflow:auto}
+.mp-admin-main .table th{font-size:8px;letter-spacing:.11em;padding:15px 13px}
+.mp-admin-main .table td{padding:14px 13px;font-size:10px;vertical-align:middle}
+.mp-admin-main .table tbody tr:hover{background:rgba(231,237,222,.66)}
+.mp-admin-main .table td .admin-actions{margin:0;gap:6px}
+.mp-admin-main .table td .btn{min-height:34px;padding:8px 12px;font-size:9px}
+.mp-admin-main .status{border-radius:999px;padding:7px 11px;font-size:9px;font-weight:700}
+.mp-admin-main .notice,.mp-admin-main .form-success,.mp-admin-main .form-error{border-radius:18px}
+.mp-admin-main .admin-grid+.field-label{margin-top:17px}
+@media(max-width:650px){
+ .mp-admin-sidebar{display:none}
+ .mp-admin-main .panel{padding:16px;border-radius:21px}
+ .mp-admin-main .admin-grid{padding:14px;border-radius:18px;grid-template-columns:1fr}
+ .mp-admin-main .field-label{margin-bottom:13px}
+ .mp-admin-main .field{min-height:46px;border-radius:15px}
+ .mp-admin-main .admin-actions>label{border-radius:13px}
+ .mp-admin-main .table td .admin-actions{display:flex;flex-wrap:wrap}
+}
