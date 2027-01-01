@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import {supabase} from '@/lib/supabase';
+import AdminBottomNav from '../_components/AdminBottomNav';
 type Product={id:string;name:string;slug:string;price_dzd:number;images:string[];is_active:boolean;short_description:string|null;description:string|null};
 type Page={id:string;product_id:string;slug:string;status:'draft'|'published';headline:string;subheadline:string;body:string;cta_text:string;hero_image_url:string|null;accent_color:string;background_color:string;layout_style:'editorial'|'minimal'|'bold';show_price:boolean;show_delivery_note:boolean;products:Product};
 type EventRow={landing_page_id:string;event_type:string};type OrderRow={landing_page_id:string|null;total_dzd:number;status:string};
@@ -39,5 +40,5 @@ export default function LandingPagesAdmin(){
  <button className="btn" disabled={busy}>{busy?'جارٍ الحفظ…':'حفظ التعديلات'}</button></form>}</div>
  <div className="panel"><h2>صفحات الإعلان ({pages.length})</h2>{loading?<p className="muted">تحميل…</p>:<div className="table-wrap"><table className="table"><thead><tr><th>المنتج</th><th>الحالة</th><th>المشاهدات</th><th>نقرات الزر</th><th>الطلبات</th><th>الإيراد</th><th>إجراءات</th></tr></thead><tbody>{pages.map(p=>{const m=stats[p.id]||{views:0,clicks:0,orders:0,revenue:0};return <tr key={p.id}><td><strong>{p.products?.name||p.headline}</strong><br/><span className="muted">/l/{p.slug}</span></td><td>{p.status==='published'?'منشورة':'مسودة'}</td><td>{m.views}</td><td>{m.clicks}</td><td>{m.orders}</td><td>{money(m.revenue)}</td><td><div className="admin-actions"><button className="btn light small" onClick={()=>choose(p.product_id)}>تعديل</button><button className="btn light small" onClick={()=>void copy(p.slug)}>نسخ الرابط</button><button className="btn light small" onClick={()=>void publish(p)}>{p.status==='published'?'إيقاف':'نشر'}</button>{p.status==='published'&&<a className="btn light small" href={'/l/'+p.slug} target="_blank" rel="noreferrer">معاينة ↗</a>}</div></td></tr>})}</tbody></table></div>}</div>
  <p className="muted" style={{fontSize:12,marginTop:16}}>الطلبات التي تتم من رابط /l/ تُنسب تلقائياً إلى صفحة الإعلان. صفحات المسودة غير مرئية للزوار.</p>
- </section></main>
+ </section><AdminBottomNav /></main>
 }
