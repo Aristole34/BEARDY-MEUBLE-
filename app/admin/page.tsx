@@ -1,11 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
 type AdminTab = 'overview' | 'products' | 'orders' | 'delivery' | 'categories' | 'customers' | 'analytics' | 'landings';
 const ADMIN_TABS: AdminTab[] = ['overview', 'products', 'orders', 'delivery', 'categories', 'customers', 'analytics', 'landings'];
 const readAdminTab = (): AdminTab => { const value = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : ''; return ADMIN_TABS.includes(value as AdminTab) ? value as AdminTab : 'overview'; };
-import { supabase } from '@/lib/supabase';
 
 type Product = {
   id: string; name: string; slug: string; price_dzd: number; is_active: boolean; storefront_visible: boolean;
