@@ -1,5 +1,6 @@
-import "./daris.css";
 "use client";
+
+import "./daris.css";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
