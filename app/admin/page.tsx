@@ -128,7 +128,7 @@ export default function Admin() {
     setBusy(true);
     const result = editingId
       ? await supabase.from('products').update(values).eq('id', editingId)
-      : await supabase.from('products').insert(values);
+      : await supabase.from('products').insert(values).select('id').single();
     if (result.error) notify('Enregistrement impossible : ' + result.error.message, 'error');
     else {
       const savedProductId = editingId || (result.data as { id?: string } | null)?.id;
@@ -293,7 +293,7 @@ export default function Admin() {
         </div>
         <div className="panel"><h2>Catalogue · {products.length} produits</h2>
           <div className="table-wrap"><table className="table"><thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
-            {products.map((product) => <tr key={product.id}><td><strong>{product.name}</strong><br/><span className="muted">/{product.slug}</span></td><td>{money(product.price_dzd)}</td><td>{product.stock_quantity === 0 ? 'Non suivi' : product.stock_quantity}</td><td><span className={product.is_active && product.storefront_visible ? 'status success' : 'status warn'}>{!product.is_active ? 'Désactivé' : product.storefront_visible ? 'Visible en boutique' : 'À vérifier'}</span></td><td><div className="admin-actions"><button className="btn light small" onClick={() => editProduct(product)}>Modifier</button><button className="btn light small" onClick={() => { setTab('landings'); window.location.href='/admin/landing-pages?product='+product.id; }}>Créer / modifier la page</button><button className="btn light small" onClick={() => copyLink(product.slug)}>Lien produit</button><button className="btn light small" onClick={() => toggleProduct(product)}>{product.is_active ? 'Masquer' : 'Publier'}</button><button className="btn light small" onClick={() => deleteProduct(product)}>Supprimer</button></div></td></tr>)}
+            {products.map((product) => <tr key={product.id}><td><strong>{product.name}</strong><br/><span className="muted">/{product.slug}</span></td><td>{money(product.price_dzd)}</td><td>{product.stock_quantity === 0 ? 'Non suivi' : product.stock_quantity}</td><td><span className={product.is_active && product.storefront_visible ? 'status success' : 'status warn'}>{!product.is_active ? 'Désactivé' : product.storefront_visible ? 'Visible en boutique' : 'À vérifier'}</span></td><td><div className="admin-actions"><button className="btn light small" onClick={() => editProduct(product)}>Modifier</button><button className="btn light small" onClick={() => { window.location.href='/admin/landing-pages'; }}>Page publicitaire</button><button className="btn light small" onClick={() => copyLink(product.slug)}>Lien produit</button><button className="btn light small" onClick={() => toggleProduct(product)}>{product.is_active ? 'Masquer' : 'Publier'}</button><button className="btn light small" onClick={() => deleteProduct(product)}>Supprimer</button></div></td></tr>)}
           </tbody></table></div>
         </div>
       </>}
