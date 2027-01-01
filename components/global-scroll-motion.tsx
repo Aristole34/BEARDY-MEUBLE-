@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 
 const TARGETS = [
-  ".bw-product-card",
   ".bw-category-card",
   ".bw-detail-gallery",
   ".bw-detail-copy",
@@ -13,7 +12,6 @@ const TARGETS = [
   ".bw-profile-card",
   ".bw-account-panel",
   ".bw-favorite-card",
-  ".bw-products-grid > *",
   ".bw-catalog-head",
   ".bw-catalog-tools",
   ".bw-catalog-chips",
