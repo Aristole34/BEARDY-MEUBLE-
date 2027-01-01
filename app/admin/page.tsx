@@ -1,6 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+
+type AdminTab = 'overview' | 'products' | 'orders' | 'delivery' | 'categories' | 'customers' | 'analytics' | 'landings';
+const ADMIN_TABS: AdminTab[] = ['overview', 'products', 'orders', 'delivery', 'categories', 'customers', 'analytics', 'landings'];
+const readAdminTab = (): AdminTab => { const value = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : ''; return ADMIN_TABS.includes(value as AdminTab) ? value as AdminTab : 'overview'; };
 import { supabase } from '@/lib/supabase';
 
 type Product = {
@@ -33,7 +37,8 @@ export default function Admin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
-  const [tab, setTab] = useState<'overview' | 'products' | 'orders' | 'delivery' | 'categories' | 'customers' | 'analytics' | 'landings'>('overview');
+  const [tab, setTabState] = useState<AdminTab>('overview');
+  const [authReady, setAuthReady] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -48,6 +53,26 @@ export default function Admin() {
   const [productSearch, setProductSearch] = useState('');
   const [orderSearch, setOrderSearch] = useState('');
 
+  const setTab = useCallback((next: AdminTab, replace = false) => {
+    setTabState(next);
+    if (typeof window !== 'undefined') {
+      const target = '/admin#' + next;
+      if (window.location.pathname + window.location.hash !== target) {
+        if (replace) window.history.replaceState({ adminTab: next }, '', target);
+        else window.history.pushState({ adminTab: next }, '', target);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  useEffect(() => {
+    setTab(readAdminTab(), true);
+    const syncTab = () => setTab(readAdminTab(), true);
+    window.addEventListener('popstate', syncTab);
+    window.addEventListener('hashchange', syncTab);
+    return () => { window.removeEventListener('popstate', syncTab); window.removeEventListener('hashchange', syncTab); };
+  }, [setTab]);
+
   const notify = (text: string, type: 'error' | 'success' = 'success') => {
     setMessage(text);
     setMessageType(type);
@@ -55,45 +80,79 @@ export default function Admin() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const [{ data: p, error: pe }, { data: c, error: ce }, { data: o, error: oe }, { data: r, error: re }] = await Promise.all([
-      supabase.from('products').select('id,name,slug,price_dzd,is_active,storefront_visible,short_description,description,images,stock_quantity,category_id,is_featured,sku').order('created_at', { ascending: false }),
-      supabase.from('categories').select('id,name,slug,is_active').order('sort_order'),
-      supabase.from('orders').select('id,order_number,customer_name,phone,wilaya,commune,delivery_address,total_dzd,status,created_at,order_items(product_name,quantity)').order('created_at', { ascending: false }).limit(100),
-      supabase.from('delivery_rates').select('id,wilaya,fee_dzd,home_fee_dzd,stopdesk_fee_dzd,rate_status,is_active,source_note').order('wilaya')
-    ]);
-    if (pe || ce || oe || re) notify('Certaines données n’ont pas pu être chargées. Vérifiez les autorisations Supabase.', 'error');
-    setProducts((p || []) as Product[]);
-    setCategories((c || []) as Category[]);
-    setOrders((o || []) as Order[]);
-    setRates((r || []) as Rate[]);
-    setLoading(false);
+    try {
+      const [{ data: p, error: pe }, { data: c, error: ce }, { data: o, error: oe }, { data: r, error: re }] = await Promise.all([
+        supabase.from('products').select('id,name,slug,price_dzd,is_active,storefront_visible,short_description,description,images,stock_quantity,category_id,is_featured,sku').order('created_at', { ascending: false }),
+        supabase.from('categories').select('id,name,slug,is_active').order('sort_order'),
+        supabase.from('orders').select('id,order_number,customer_name,phone,wilaya,commune,delivery_address,total_dzd,status,created_at,order_items(product_name,quantity)').order('created_at', { ascending: false }).limit(100),
+        supabase.from('delivery_rates').select('id,wilaya,fee_dzd,home_fee_dzd,stopdesk_fee_dzd,rate_status,is_active,source_note').order('wilaya')
+      ]);
+      if (pe || ce || oe || re) notify('Certaines données n’ont pas pu être chargées. Vérifiez les autorisations Supabase.', 'error');
+      setProducts((p || []) as Product[]);
+      setCategories((c || []) as Category[]);
+      setOrders((o || []) as Order[]);
+      setRates((r || []) as Rate[]);
+    } catch {
+      notify('Erreur réseau : impossible de charger les données. Réessayez.', 'error');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   const checkSession = useCallback(async () => {
-    const { data: { user: current } } = await supabase.auth.getUser();
-    if (!current) { setUser(null); setLoading(false); return; }
-    const { data: membership } = await supabase.from('admin_users').select('user_id').eq('user_id', current.id).maybeSingle();
-    if (!membership) {
-      await supabase.auth.signOut();
+    setLoading(true);
+    try {
+      const { data: { user: current }, error } = await supabase.auth.getUser();
+      if (error) throw error;
+      if (!current) {
+        setUser(null);
+        setProducts([]); setCategories([]); setOrders([]); setRates([]);
+        return;
+      }
+      const { data: membership, error: membershipError } = await supabase.from('admin_users').select('user_id').eq('user_id', current.id).maybeSingle();
+      if (membershipError) throw membershipError;
+      if (!membership) {
+        await supabase.auth.signOut();
+        setUser(null);
+        notify('Ce compte ne possède pas les droits administrateur.', 'error');
+        return;
+      }
+      setUser({ id: current.id, email: current.email || '' });
+      await loadData();
+    } catch {
       setUser(null);
-      notify('Ce compte ne possède pas les droits administrateur.', 'error');
+      notify('Impossible de vérifier la session. Vérifiez votre connexion puis réessayez.', 'error');
+    } finally {
+      setAuthReady(true);
       setLoading(false);
-      return;
     }
-    setUser({ id: current.id, email: current.email || '' });
-    await loadData();
   }, [loadData]);
 
-  useEffect(() => { void checkSession(); }, [checkSession]);
+  useEffect(() => {
+    void checkSession();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setProducts([]); setCategories([]); setOrders([]); setRates([]);
+        setAuthReady(true);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [checkSession]);
 
   async function login(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setMessage('');
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) notify('Connexion refusée. Vérifiez votre email et votre mot de passe.', 'error');
-    else await checkSession();
-    setBusy(false);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) notify('Connexion refusée. Vérifiez votre email et votre mot de passe.', 'error');
+      else await checkSession();
+    } catch {
+      notify('Connexion impossible pour le moment. Vérifiez votre réseau.', 'error');
+    } finally {
+      setBusy(false);
+    }
   }
 
   function slugify(value: string) {
@@ -212,13 +271,25 @@ export default function Admin() {
   }
 
   async function logout() {
-    await supabase.auth.signOut();
-    setUser(null);
-    setProducts([]); setOrders([]); setRates([]);
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setUser(null);
+      setProducts([]); setCategories([]); setOrders([]); setRates([]);
+      setTab('overview', true);
+      notify('تم تسجيل الخروج بأمان.');
+    } catch {
+      notify('تعذر تسجيل الخروج. أعد المحاولة.', 'error');
+    } finally {
+      setBusy(false);
+    }
   }
 
+  if (!authReady) return <main className="shell mp-admin-shell"><section className="admin"><div className="panel" role="status">جارٍ التحقق من جلسة الإدارة…</div></section></main>;
+
   if (!user) return <main className="shell">
-    <header className="topbar"><a className="brand" href="/">MP PROFESSIONNEL MEUBLES</a><a className="nav" href="/">Retour boutique</a></header>
+    <header className="topbar"><a className="brand" href="/admin#overview">MP PROFESSIONNEL MEUBLES</a><a className="nav" href="/">Retour boutique ↗</a></header>
     <section className="admin">
       <div className="admin-login">
         <div className="eyebrow">Espace privé · Accès autorisé uniquement</div>
@@ -245,7 +316,7 @@ export default function Admin() {
 
   return <main className="shell mp-admin-shell">
     <aside className="mp-admin-sidebar">
-      <a className="mp-admin-logo" href="/"><span className="mp-logo-mark">MP</span><span>PROFESSIONNEL<small>MEUBLES</small></span></a>
+      <a className="mp-admin-logo" href="/admin#overview" aria-label="Retour au tableau de bord"><span className="mp-logo-mark">MP</span><span>PROFESSIONNEL<small>MEUBLES</small></span></a>
       <div className="mp-side-label">VUE D’ENSEMBLE</div>
       {([['overview','◈','Dashboard'],['analytics','⌁','Analytique']] as const).map(([key,ico,label])=><button key={key} className={tab===key?'mp-side-link active':'mp-side-link'} onClick={()=>setTab(key)}><span>{ico}</span><em>{label}</em>{tab===key?<i className="mp-side-active-dot"/>:null}</button>)}
       <div className="mp-side-label mp-side-label-spaced">GESTION DU CATALOGUE</div>
@@ -253,13 +324,13 @@ export default function Admin() {
       <div className="mp-side-label mp-side-label-spaced">VENTES & LOGISTIQUE</div>
       {([['orders','▣','Commandes'],['customers','♙','Clients'],['delivery','⌁','Livraison DHD']] as const).map(([key,ico,label])=><button key={key} className={tab===key?'mp-side-link active':'mp-side-link'} onClick={()=>setTab(key)}><span>{ico}</span><em>{label}</em>{key==='orders'&&pendingOrders>0?<b>{pendingOrders}</b>:null}{tab===key?<i className="mp-side-active-dot"/>:null}</button>)}
       <div className="mp-side-label mp-side-label-spaced">MARKETING</div>
-      <button className={tab==='landings'?'mp-side-link active':'mp-side-link'} onClick={()=>setTab('landings')}><span>↗</span><em>Landing pages</em>{tab==='landings'?<i className="mp-side-active-dot"/>:null}</button>
-      <div className="mp-sidebar-bottom"><span className="mp-side-label">BOUTIQUE</span><a className="mp-side-link" href="/">↗ <span>Voir le site</span></a><button className="mp-side-link" onClick={logout}>⇥ <span>Déconnexion</span></button><div className="mp-admin-side-note"><b>MP Professionnel</b><small>Administration sécurisée</small></div></div>
+      <button type="button" className={tab==='landings'?'mp-side-link active':'mp-side-link'} onClick={()=>setTab('landings')}><span>↗</span><em>Landing pages</em>{tab==='landings'?<i className="mp-side-active-dot"/>:null}</button>
+      <div className="mp-sidebar-bottom"><span className="mp-side-label">BOUTIQUE</span><a className="mp-side-link" href="/" target="_blank" rel="noreferrer">↗ <span>Voir le site</span></a><button type="button" className="mp-side-link" onClick={logout}>⇥ <span>Déconnexion</span></button><div className="mp-admin-side-note"><b>MP Professionnel</b><small>Administration sécurisée</small></div></div>
     </aside>
     <div className="mp-admin-main">
-      <header className="mp-admin-topbar"><div className="mp-admin-crumb">MP <span>/</span> Administration</div><div className="mp-admin-user"><span className="mp-admin-avatar">{(user.email||'A').slice(0,1).toUpperCase()}</span><span><b>Administrateur</b><small>{user.email}</small></span><button className="mp-icon-btn" onClick={loadData} aria-label="Actualiser">↻</button></div></header>
+      <header className="mp-admin-topbar"><a className="mp-admin-crumb" href="/admin#overview" aria-label="Retour au tableau de bord">MP <span>/</span> Administration <span>/</span> Dashboard</a><div className="mp-admin-user"><span className="mp-admin-avatar">{(user.email||'A').slice(0,1).toUpperCase()}</span><span><b>Administrateur</b><small>{user.email}</small></span><button type="button" className="mp-icon-btn" onClick={() => void loadData()} aria-label="Actualiser les données" title="Actualiser les données">↻</button></div></header>
       <section className="admin">
-      <div className="admin-head"><div><div className="eyebrow">ESPACE DE GESTION · MP</div><h1>{tab==='overview'?'Dashboard':({products:'Produits',orders:'Commandes',delivery:'Livraison DHD',categories:'Catégories',customers:'Clients',analytics:'Analytique',landings:'Landing pages'} as Record<string,string>)[tab]}</h1><p className="muted">{tab==='overview'?'Pilotez votre boutique, vos ventes et vos opérations en un seul endroit.':'Gérez votre activité MP Professionnel Meubles.'}</p></div><div className="admin-actions"><a className="btn light small" href="/admin/landing-pages">+ Landing Page</a><a className="btn small" href="/">Voir la boutique ↗</a></div></div>
+      <div className="admin-head"><div><div className="eyebrow">ESPACE DE GESTION · MP</div><h1>{tab==='overview'?'Dashboard':({products:'Produits',orders:'Commandes',delivery:'Livraison DHD',categories:'Catégories',customers:'Clients',analytics:'Analytique',landings:'Landing pages'} as Record<string,string>)[tab]}</h1><p className="muted">{tab==='overview'?'Pilotez votre boutique, vos ventes et vos opérations en un seul endroit.':'Gérez votre activité MP Professionnel Meubles.'}</p></div><div className="admin-actions"><a className="btn light small" href="/admin/landing-pages">+ Landing Page</a><a className="btn small" href="/" target="_blank" rel="noreferrer">Voir la boutique ↗</a></div></div>
       <div className="stat-grid">
         <div className="stat"><span className="muted">Produits actifs</span><strong>{activeProducts}</strong></div>
         <div className="stat"><span className="muted">Commandes</span><strong>{orders.length}</strong></div>
