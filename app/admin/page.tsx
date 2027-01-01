@@ -55,9 +55,9 @@ export default function Admin() {
   const [orderSearch, setOrderSearch] = useState('');
 
   const setTab = useCallback((next: AdminTab, replace = false) => {
-    if (!replace && next === 'products') { window.location.assign('/admin/products'); return; }
-    if (!replace && next === 'analytics') { window.location.assign('/admin/analytics'); return; }
-    if (!replace && next === 'landings') { window.location.assign('/admin/landing-pages'); return; }
+    if (next === 'products' && window.location.pathname !== '/admin/products') { window.location.assign('/admin/products'); return; }
+    if (next === 'analytics' && window.location.pathname !== '/admin/analytics') { window.location.assign('/admin/analytics'); return; }
+    if (next === 'landings' && window.location.pathname !== '/admin/landing-pages') { window.location.assign('/admin/landing-pages'); return; }
     setTabState(next);
     if (typeof window !== 'undefined') {
       const target = '/admin#' + next;
