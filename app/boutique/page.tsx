@@ -12,7 +12,7 @@ export default async function Boutique({ searchParams }: Props) {
     supabase.from('categories').select('id,name,slug').eq('is_active', true).order('sort_order'),
     supabase.from('products').select('id,name,slug,price_dzd,images,short_description,is_featured,category_id,stock_quantity')
       .eq('is_active', true).eq('storefront_visible', true).not('price_dzd', 'is', null).gt('price_dzd', 0)
-      .order('created_at', { ascending: false }).limit(100),
+      .order('is_featured', { ascending: false }).order('created_at', { ascending: false }).limit(100),
   ]);
 
   const categories = categoryRows || [];
@@ -29,6 +29,7 @@ export default async function Boutique({ searchParams }: Props) {
       image: product.images?.[0] || '',
       description: product.short_description || '',
       stock: Number(product.stock_quantity || 0),
+      featured: Boolean(product.is_featured),
       demo: false,
     }));
 
