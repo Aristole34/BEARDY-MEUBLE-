@@ -131,7 +131,30 @@ export default function Admin() {
       : await supabase.from('products').insert(values);
     if (result.error) notify('Enregistrement impossible : ' + result.error.message, 'error');
     else {
-      notify(editingId ? 'Produit modifié.' : 'Produit ajouté. Vérifiez les informations puis activez « Données vérifiées » pour le rendre public.');
+      const savedProductId = editingId || (result.data as { id?: string } | null)?.id;
+      if (!editingId && savedProductId) {
+        const { data: existingLanding } = await supabase.from('landing_pages').select('id').eq('product_id', savedProductId).maybeSingle();
+        if (!existingLanding) {
+          const landingSlug = slugify(form.name) || slug;
+          const { error: landingError } = await supabase.from('landing_pages').insert({
+            product_id: savedProductId,
+            slug: landingSlug,
+            status: 'draft',
+            headline: form.name.trim(),
+            subheadline: form.short_description.trim() || '',
+            body: form.description.trim() || '',
+            cta_text: 'Commander maintenant',
+            hero_image_url: values.images[0] || null,
+            accent_color: '#65783b',
+            background_color: '#e7e8e6',
+            layout_style: 'editorial',
+            show_price: true,
+            show_delivery_note: true
+          });
+          if (landingError) notify('Produit ajouté, mais la page de campagne n’a pas pu être créée : ' + landingError.message, 'error');
+          else notify('Produit ajouté et page de campagne créée automatiquement en brouillon.');
+        } else notify('Produit ajouté. Une page de campagne existe déjà.');
+      } else notify(editingId ? 'Produit modifié.' : 'Produit ajouté.');
       setForm(emptyForm);
       setEditingId(null);
       await loadData();
@@ -270,7 +293,7 @@ export default function Admin() {
         </div>
         <div className="panel"><h2>Catalogue · {products.length} produits</h2>
           <div className="table-wrap"><table className="table"><thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
-            {products.map((product) => <tr key={product.id}><td><strong>{product.name}</strong><br/><span className="muted">/{product.slug}</span></td><td>{money(product.price_dzd)}</td><td>{product.stock_quantity === 0 ? 'Non suivi' : product.stock_quantity}</td><td><span className={product.is_active && product.storefront_visible ? 'status success' : 'status warn'}>{!product.is_active ? 'Désactivé' : product.storefront_visible ? 'Visible en boutique' : 'À vérifier'}</span></td><td><div className="admin-actions"><button className="btn light small" onClick={() => editProduct(product)}>Modifier</button><button className="btn light small" onClick={() => copyLink(product.slug)}>Lien</button><button className="btn light small" onClick={() => toggleProduct(product)}>{product.is_active ? 'Masquer' : 'Publier'}</button><button className="btn light small" onClick={() => deleteProduct(product)}>Supprimer</button></div></td></tr>)}
+            {products.map((product) => <tr key={product.id}><td><strong>{product.name}</strong><br/><span className="muted">/{product.slug}</span></td><td>{money(product.price_dzd)}</td><td>{product.stock_quantity === 0 ? 'Non suivi' : product.stock_quantity}</td><td><span className={product.is_active && product.storefront_visible ? 'status success' : 'status warn'}>{!product.is_active ? 'Désactivé' : product.storefront_visible ? 'Visible en boutique' : 'À vérifier'}</span></td><td><div className="admin-actions"><button className="btn light small" onClick={() => editProduct(product)}>Modifier</button><button className="btn light small" onClick={() => { setTab('landings'); window.location.href='/admin/landing-pages?product='+product.id; }}>Créer / modifier la page</button><button className="btn light small" onClick={() => copyLink(product.slug)}>Lien produit</button><button className="btn light small" onClick={() => toggleProduct(product)}>{product.is_active ? 'Masquer' : 'Publier'}</button><button className="btn light small" onClick={() => deleteProduct(product)}>Supprimer</button></div></td></tr>)}
           </tbody></table></div>
         </div>
       </>}
@@ -298,6 +321,5 @@ export default function Admin() {
       </section>
       <footer className="mp-admin-footer">MP PROFESSIONNEL MEUBLES <span>· Administration sécurisée par Supabase Auth & RLS</span></footer>
     </div>
-    <nav className="mp-admin-mobile-nav">{([['overview','▦','Accueil'],['products','▤','Produits'],['orders','▣','Commandes'],['customers','♙','Clients'],['analytics','▥','Stats']] as const).map(([key,ico,label])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)}><span>{ico}</span><small>{label}</small></button>)}</nav>
   </main>;
 }
