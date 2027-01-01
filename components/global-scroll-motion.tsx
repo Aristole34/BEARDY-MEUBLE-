@@ -34,13 +34,17 @@ export function GlobalScrollMotion() {
     if (reduce) return;
 
     const observed = new WeakSet<Element>();
+    // Reveal each element once. Never hide it again when it leaves the
+    // viewport; toggling visibility on every scroll caused flicker/jumps.
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        entry.target.classList.toggle("mp-global-visible", entry.isIntersecting);
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("mp-global-visible");
+        observer.unobserve(entry.target);
       });
     }, {
-      threshold: 0.12,
-      rootMargin: "0px 0px -7% 0px",
+      threshold: 0.08,
+      rootMargin: "0px 0px -3% 0px",
     });
 
     const scan = () => {
