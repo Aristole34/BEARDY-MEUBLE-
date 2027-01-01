@@ -215,8 +215,14 @@ export default function Admin() {
   return <main className="shell mp-admin-shell">
     <aside className="mp-admin-sidebar">
       <a className="mp-admin-logo" href="/"><span className="mp-logo-mark">MP</span><span>PROFESSIONNEL<small>MEUBLES</small></span></a>
-      <div className="mp-side-label">GESTION</div>
-      {([['overview','▦','Dashboard'],['products','▤','Produits'],['orders','▣','Commandes'],['categories','◫','Catégories'],['customers','♙','Clients'],['analytics','▥','Analytique'],['delivery','⌁','Livraison DHD'],['landings','↗','Landing pages']] as const).map(([key,ico,label])=><button key={key} className={tab===key?'mp-side-link active':'mp-side-link'} onClick={()=>setTab(key)}><span>{ico}</span>{label}{key==='orders'&&pendingOrders>0?<b>{pendingOrders}</b>:null}</button>)}
+      <div className="mp-side-label">VUE D’ENSEMBLE</div>
+      {([['overview','◈','Dashboard'],['analytics','⌁','Analytique']] as const).map(([key,ico,label])=><button key={key} className={tab===key?'mp-side-link active':'mp-side-link'} onClick={()=>setTab(key)}><span>{ico}</span><em>{label}</em>{tab===key?<i className="mp-side-active-dot"/>:null}</button>)}
+      <div className="mp-side-label mp-side-label-spaced">GESTION DU CATALOGUE</div>
+      {([['products','▧','Produits'],['categories','◫','Catégories']] as const).map(([key,ico,label])=><button key={key} className={tab===key?'mp-side-link active':'mp-side-link'} onClick={()=>setTab(key)}><span>{ico}</span><em>{label}</em>{tab===key?<i className="mp-side-active-dot"/>:null}</button>)}
+      <div className="mp-side-label mp-side-label-spaced">VENTES & LOGISTIQUE</div>
+      {([['orders','▣','Commandes'],['customers','♙','Clients'],['delivery','⌁','Livraison DHD']] as const).map(([key,ico,label])=><button key={key} className={tab===key?'mp-side-link active':'mp-side-link'} onClick={()=>setTab(key)}><span>{ico}</span><em>{label}</em>{key==='orders'&&pendingOrders>0?<b>{pendingOrders}</b>:null}{tab===key?<i className="mp-side-active-dot"/>:null}</button>)}
+      <div className="mp-side-label mp-side-label-spaced">MARKETING</div>
+      <button className={tab==='landings'?'mp-side-link active':'mp-side-link'} onClick={()=>setTab('landings')}><span>↗</span><em>Landing pages</em>{tab==='landings'?<i className="mp-side-active-dot"/>:null}</button>
       <div className="mp-sidebar-bottom"><span className="mp-side-label">BOUTIQUE</span><a className="mp-side-link" href="/">↗ <span>Voir le site</span></a><button className="mp-side-link" onClick={logout}>⇥ <span>Déconnexion</span></button><div className="mp-admin-side-note"><b>MP Professionnel</b><small>Administration sécurisée</small></div></div>
     </aside>
     <div className="mp-admin-main">
