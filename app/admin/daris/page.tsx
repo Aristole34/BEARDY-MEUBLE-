@@ -20,14 +20,17 @@ export default function MPAdminWorkspace(){
  const load=useCallback(async()=>{
   setLoading(true);setNotice("");
   const [p,o,l,d]=await Promise.all([
-   supabase.from("products").select("id,name,slug,price,stock_quantity,status,featured,created_at").order("created_at",{ascending:false}).limit(300),
-   supabase.from("orders").select("id,order_number,customer_name,customer_phone,wilaya_code,commune,total,status,created_at,order_items(product_name,quantity)").order("created_at",{ascending:false}).limit(300),
-   supabase.from("landing_campaigns").select("id,product_id,slug,title,is_active,cta_text").order("created_at",{ascending:false}).limit(300),
-   supabase.from("delivery_rates").select("id,wilaya_code,wilaya_name,delivery_method,price_dzd,is_confirmed,active").order("wilaya_code").limit(120)
+   supabase.from("products").select("id,name,slug,price:price_dzd,stock_quantity,is_active,storefront_visible,featured:is_featured,created_at").order("created_at",{ascending:false}).limit(300),
+   supabase.from("orders").select("id,order_number,customer_name,customer_phone:phone,wilaya_code:wilaya,commune,total:total_dzd,status,created_at,order_items(product_name,quantity)").order("created_at",{ascending:false}).limit(300),
+   supabase.from("landing_pages").select("id,product_id,slug,title:headline,status,cta_text").order("created_at",{ascending:false}).limit(300),
+   supabase.from("delivery_rates").select("id,wilaya_name:wilaya,home_fee_dzd,stopdesk_fee_dzd,rate_status,active:is_active").order("wilaya").limit(120)
   ]);
   const errors=[p.error,o.error,l.error,d.error].filter(Boolean);
   if(errors.length)setNotice("Certaines données n’ont pas pu être chargées : "+errors.map(e=>e?.message).join(" · "));
-  setProducts((p.data||[]) as Product[]);setOrders((o.data||[]) as Order[]);setLandings((l.data||[]) as Landing[]);setRates((d.data||[]) as Rate[]);setLoading(false);
+  setProducts(((p.data||[]) as any[]).map(x=>({...x,status:x.is_active&&x.storefront_visible?"published":"draft"})) as Product[]);
+  setOrders((o.data||[]) as Order[]);
+  setLandings(((l.data||[]) as any[]).map(x=>({...x,is_active:x.status==="published"})) as Landing[]);
+  setRates(((d.data||[]) as any[]).map(x=>({...x,wilaya_code:x.wilaya_name,delivery_method:"Domicile / Stop Desk",price_dzd:x.home_fee_dzd,is_confirmed:x.rate_status==="confirmed"})) as Rate[]);setLoading(false);
  },[]);
  useEffect(()=>{let alive=true;const requested=new URLSearchParams(window.location.search).get("section") as Section|null;if(requested&&sections.some(s=>s.id===requested))setSection(requested);
  (async()=>{const{data,error}=await supabase.auth.getUser();if(!alive)return;if(error||!data.user){router.replace("/admin");return;}const{data:member,error:memberError}=await supabase.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();if(!alive)return;if(memberError||!member){await supabase.auth.signOut();router.replace("/admin");return;}setEmail(data.user.email||"");setReady(true);await load();})();return()=>{alive=false;};},[load,router]);

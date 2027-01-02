@@ -5,7 +5,7 @@ import { LiquidRipple } from '@/components/liquid-ripple';
 import { GlobalScrollMotion } from '@/components/global-scroll-motion';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://mp-professionnel-meubles.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://beardy-wood.vercel.app'),
   title: { default: 'Meuble Professionnel — Mobilier professionnel', template: '%s | Meuble Professionnel' },
   description: 'Découvrez Meuble Professionnel : mobilier professionnel et aménagements en Algérie.',
   applicationName: 'Meuble Professionnel',

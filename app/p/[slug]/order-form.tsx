@@ -4,11 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
 type Rate = { wilaya: string; home_fee_dzd: number | null; stopdesk_fee_dzd: number | null; fee_dzd: number | null };
-type Props = { productId: string; productName: string; price: number; landingPageId?: string };
+type Props = { productId: string; productName: string; price: number; landingPageId?: string; hidePrice?: boolean };
 
 const money = (value: number) => Number(value || 0).toLocaleString('fr-FR') + ' DA';
 
-export default function OrderForm({ productId, productName, price, landingPageId }: Props) {
+export default function OrderForm({ productId, productName, price, landingPageId, hidePrice }: Props) {
   const [rates, setRates] = useState<Rate[]>([]);
   const [wilaya, setWilaya] = useState('');
   const [deliveryMethod, setDeliveryMethod] = useState<'home' | 'stopdesk'>('home');
@@ -16,6 +16,9 @@ export default function OrderForm({ productId, productName, price, landingPageId
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [success, setSuccess] = useState(false);
+  const [coupon, setCoupon] = useState('');
+  const [discount, setDiscount] = useState(0);
+  const [couponMsg, setCouponMsg] = useState('');
   const requestId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -32,7 +35,24 @@ export default function OrderForm({ productId, productName, price, landingPageId
   const selectedRate = rates.find((rate) => rate.wilaya === wilaya);
   const deliveryFee = selectedRate ? (deliveryMethod === 'home' ? selectedRate.home_fee_dzd : selectedRate.stopdesk_fee_dzd) ?? selectedRate.fee_dzd : null;
   const subtotal = price * quantity;
-  const total = useMemo(() => deliveryFee === null ? null : subtotal + deliveryFee, [deliveryFee, subtotal]);
+  const total = useMemo(() => deliveryFee === null ? null : Math.max(subtotal - discount, 0) + deliveryFee, [deliveryFee, subtotal, discount]);
+
+  async function applyCoupon() {
+    setCouponMsg(''); setDiscount(0);
+    if (!coupon.trim()) return;
+    const { data, error } = await supabase.rpc('validate_coupon', {
+      p_code: coupon.trim(), p_subtotal_dzd: subtotal,
+    });
+    const result = data as { valid?: boolean; discount_dzd?: number; min_subtotal_dzd?: number } | null;
+    if (error || !result?.valid) {
+      setCouponMsg(result?.min_subtotal_dzd
+        ? `Ce code demande un minimum de ${money(result.min_subtotal_dzd)}.`
+        : 'Code invalide ou expiré.');
+      return;
+    }
+    setDiscount(result.discount_dzd || 0);
+    setCouponMsg(`Remise appliquée : −${money(result.discount_dzd || 0)}`);
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,6 +79,7 @@ export default function OrderForm({ productId, productName, price, landingPageId
       deliveryMethod,
       website: formData.get('website'),
       requestId: requestId.current,
+      couponCode: coupon.trim() || null,
       utm
     };
 
@@ -73,7 +94,7 @@ export default function OrderForm({ productId, productName, price, landingPageId
       if (!response.ok) throw new Error(result.error || 'Impossible d’envoyer la commande.');
       setSuccess(true);
       requestId.current = null;
-      setMessage('Demande reçue · Commande N° ' + result.orderNumber + '. Notre équipe vous contactera pour confirmer.');
+      setMessage('Demande reçue · Commande N° ' + result.orderNumber + ' · Total à payer à la livraison : ' + money(result.totalDzd || 0) + '. Notre équipe vous contactera pour confirmer.');
       form.reset();
       setWilaya('');
       setQuantity(1);
@@ -89,7 +110,7 @@ export default function OrderForm({ productId, productName, price, landingPageId
     <h3>Commander cette pièce</h3>
     <div className="form-grid">
       <label className="field-label">Nom et prénom<input className="field" name="fullName" placeholder="Votre nom complet" required minLength={2} maxLength={100} autoComplete="name" /></label>
-      <label className="field-label">Téléphone<input className="field" name="phone" placeholder="05XXXXXXXX" required inputMode="numeric" pattern="0[567][0-9]{8}" minLength={10} maxLength={10} autoComplete="tel" /></label>
+      <label className="field-label">Téléphone<input className="field" name="phone" placeholder="05XXXXXXXX ou +2135XXXXXXXX" required inputMode="tel" maxLength={20} autoComplete="tel" /></label>
     </div>
     <div className="form-grid">
       <label className="field-label">Wilaya
@@ -111,10 +132,17 @@ export default function OrderForm({ productId, productName, price, landingPageId
       <label className="field-label">Quantité<input className="field" type="number" min="1" max="20" value={quantity} onChange={(event) => setQuantity(Math.max(1, Math.min(20, Number(event.target.value) || 1)))} /></label>
       <label className="field-label">Note (facultatif)<input className="field" name="notes" placeholder="Précision utile…" maxLength={500} /></label>
     </div>
+    <label className="field-label">Code promo (facultatif)
+      <span style={{ display: 'flex', gap: 8 }}>
+        <input className="field" value={coupon} onChange={(event) => setCoupon(event.target.value)} placeholder="BIENVENUE10" />
+        <button type="button" className="btn" onClick={applyCoupon}>Appliquer</button>
+      </span></label>
+    {couponMsg && <p className="muted" role="status">{couponMsg}</p>}
     <div className="order-summary">
-      <div className="summary-row"><span>{productName} × {quantity}</span><strong>{money(subtotal)}</strong></div>
+      <div className="summary-row"><span>{productName} × {quantity}</span><strong>{hidePrice ? 'Prix confirmé par téléphone' : money(subtotal)}</strong></div>
+      {discount > 0 && <div className="summary-row"><span>Remise</span><strong>−{money(discount)}</strong></div>}
       <div className="summary-row"><span>Livraison {wilaya ? '· ' + wilaya : ''}</span><strong>{deliveryFee === null ? 'À confirmer' : money(deliveryFee)}</strong></div>
-      <div className="summary-row summary-total"><span>Total estimé</span><strong>{total === null ? 'À confirmer' : money(total)}</strong></div>
+      <div className="summary-row summary-total"><span>Total à payer à la livraison</span><strong>{hidePrice || total === null ? 'À confirmer' : money(total)}</strong></div>
       <span className="muted">Le montant définitif est confirmé par notre équipe avant expédition.</span>
     </div>
     <button className="btn" type="submit" disabled={busy || rates.length === 0 || !wilaya || deliveryFee === null}>
