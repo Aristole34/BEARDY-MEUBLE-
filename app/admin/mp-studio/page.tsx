@@ -27,7 +27,7 @@ export default function MPStudio(){
   if(p.error||o.error||c.error)setError([p.error?.message,o.error?.message,c.error?.message].filter(Boolean).join(" · "));
   setProducts((p.data||[]) as Product[]);setOrders((o.data||[]) as Order[]);setCategories((c.data||[]) as Category[]);setLoading(false);
  },[]);
- useEffect(()=>{let alive=true;(async()=>{const {data}=await supabase.auth.getUser();if(!alive)return;if(!data.user){router.replace("/admin/mp-studio/login");return;}const {data:member}=await supabase.from("admin_users").select("role").eq("user_id",data.user.id).maybeSingle();if(!alive)return;if(!member){await supabase.auth.signOut();router.replace("/admin/mp-studio/login");return;}setEmail(data.user.email||"");setRole(member.role||"admin");setReady(true);await load();})();return()=>{alive=false};},[router,load]);
+ useEffect(()=>{let alive=true;(async()=>{const {data}=await supabase.auth.getUser();if(!alive)return;if(!data.user){router.replace("/admin/mp-studio/login");return;}const {data:member}=await supabase.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();if(!alive)return;if(!member){await supabase.auth.signOut();router.replace("/admin/mp-studio/login");return;}setEmail(data.user.email||"");setRole("admin");setReady(true);await load();})();return()=>{alive=false};},[router,load]);
  const refresh=async()=>{await load();setNotice("Données actualisées.");};
  const delivered=orders.filter(o=>o.status==="delivered"),pending=orders.filter(o=>["pending","needs_delivery_quote"].includes(o.status));
  const revenue=delivered.reduce((s,o)=>s+Number(o.total||0),0),low=products.filter(p=>Number(p.stock_quantity)<=5);
