@@ -62,11 +62,11 @@ export function MobileBottomNav() {
   // The storefront navigation must never appear inside the admin workspace.
   if (pathname.startsWith('/admin')) return null;
   const items = [
-    { href: '/', label: 'Home', icon: Home, active: pathname === '/' },
+    { href: '/', label: 'Accueil', icon: Home, active: pathname === '/' },
     { href: '/boutique', label: 'Boutique', icon: Store, active: pathname.startsWith('/boutique') || pathname.startsWith('/p/') },
-    { href: '/favoris', label: 'Favorites', icon: Heart, active: pathname.startsWith('/favoris') },
-    { href: '/orders', label: 'Orders', icon: ClipboardList, active: pathname.startsWith('/orders') },
-    { href: '/profile', label: 'Profile', icon: UserRound, active: pathname.startsWith('/profile') },
+    { href: '/favoris', label: 'Favoris', icon: Heart, active: pathname.startsWith('/favoris') },
+    { href: '/orders', label: 'Commandes', icon: ClipboardList, active: pathname.startsWith('/orders') },
+    { href: '/profile', label: 'Profil', icon: UserRound, active: pathname.startsWith('/profile') },
   ];
   return <nav className="mp-mobile-bottom-nav" aria-label="Navigation mobile principale">
     {items.map(({ href, label, icon: Icon, active }) => <Link key={href} href={href} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}>

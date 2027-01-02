@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import StoreHeader from '@/components/store-header';
+import GeolocationButton from '@/components/geolocation-button';
+import { isValidAlgerianPhone, PHONE_ERROR, STORE_PHONE, type GeoLocation } from '@/lib/order-client';
 
 type Line = { slug: string; quantity: number };
 type Product = { id: string; slug: string; name: string; price_dzd: number; images: string[]; stock_quantity: number };
@@ -35,6 +37,15 @@ export default function CartPage() {
   const [coupon, setCoupon] = useState('');
   const [discount, setDiscount] = useState(0);
   const [couponMsg, setCouponMsg] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [commune, setCommune] = useState('');
+  const [address, setAddress] = useState('');
+  const [notes, setNotes] = useState('');
+  const [location, setLocation] = useState<GeoLocation | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showDetail, setShowDetail] = useState(false);
+  const [showPromo, setShowPromo] = useState(false);
   const requestId = useRef<string | null>(null);
 
   useEffect(() => {
@@ -73,6 +84,7 @@ export default function CartPage() {
     () => lines.reduce((s, l) => s + (products.find((p) => p.slug === l.slug)?.price_dzd || 0) * l.quantity, 0),
     [lines, products]);
   const count = lines.reduce((s, l) => s + l.quantity, 0);
+  useEffect(() => { setDiscount(0); setCouponMsg(''); }, [subtotal]);
   const unresolved = lines.some((l) => !products.find((p) => p.slug === l.slug));
 
   function save(next: Line[]) {
@@ -105,8 +117,16 @@ export default function CartPage() {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    if (!lines.length || unresolved || !wilaya || fee === null) {
-      setMessage('Vérifiez le panier et choisissez une wilaya livrable.');
+    if (busy) return;
+    const e: Record<string, string> = {};
+    if (fullName.trim().length < 2) e.fullName = 'Écrivez votre nom et prénom.';
+    if (!isValidAlgerianPhone(phone)) e.phone = PHONE_ERROR;
+    if (!wilaya) e.wilaya = 'Choisissez votre wilaya pour voir les frais de livraison.';
+    else if (fee === null) e.wilaya = 'Livraison non disponible pour cette wilaya avec ce mode. Essayez l’autre mode ou appelez-nous au ' + STORE_PHONE + '.';
+    setErrors(e);
+    if (!lines.length || unresolved || Object.keys(e).length) {
+      setMessage(unresolved ? 'Retirez les produits indisponibles pour commander.' : 'Il manque des informations : corrigez les champs indiqués en rouge.');
+      document.querySelector('.field-invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     setBusy(true); setMessage('');
@@ -121,8 +141,8 @@ export default function CartPage() {
       items: lines.map((l) => ({
         productId: products.find((p) => p.slug === l.slug)?.id, quantity: l.quantity,
       })),
-      fullName: fd.get('fullName'), phone: fd.get('phone'), wilaya,
-      commune: fd.get('commune'), address: fd.get('address'), notes: fd.get('notes'),
+      fullName: fullName.trim(), phone: phone.trim(), wilaya,
+      commune: commune.trim(), address: method === 'home' ? address.trim() : '', notes: notes.trim(), location,
       deliveryMethod: method, website: fd.get('website'),
       couponCode: coupon.trim() || null, requestId: requestId.current, utm,
     };
@@ -131,13 +151,13 @@ export default function CartPage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Commande impossible.');
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Commande impossible. Réessayez ou appelez-nous au ' + STORE_PHONE + '.');
       requestId.current = null;
       setSuccess({ orderNumber: result.orderNumber, totalDzd: result.totalDzd });
       save([]); form.reset(); setWilaya(''); setCoupon(''); setDiscount(0);
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Une erreur est survenue.');
+      setMessage(e instanceof Error ? e.message : 'Erreur réseau. Vérifiez votre connexion et réessayez.');
     } finally { setBusy(false); }
   }
 
@@ -201,59 +221,63 @@ export default function CartPage() {
         <section className="bw-checkout">
           <p className="eyebrow">FINALISER LA DEMANDE</p>
           <h2>Informations de livraison.</h2>
-          <form className="form" onSubmit={submit}>
+          <form className="form" onSubmit={submit} noValidate>
             <div aria-hidden="true" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' }}>
               <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
             </div>
-            <label className="field-label">Nom et prénom
-              <input className="field" name="fullName" required minLength={2} maxLength={100} autoComplete="name" /></label>
-            <label className="field-label">Téléphone
-              <input className="field" name="phone" required inputMode="tel"
-                placeholder="05XXXXXXXX ou +2135XXXXXXXX" autoComplete="tel" /></label>
-            <div className="form-grid">
-              <label className="field-label">Wilaya
-                <select className="field" value={wilaya} onChange={(e) => setWilaya(e.target.value)} required>
-                  <option value="">Choisir</option>
-                  {rates.map((r) => <option key={r.wilaya}>{r.wilaya}</option>)}
-                </select></label>
-              <label className="field-label">Commune
-                <input className="field" name="commune" required minLength={2} maxLength={100} /></label>
+            <p className="muted">Simple : votre nom, votre téléphone, votre wilaya — et c’est tout.</p>
+            <label className="field-label">Nom et prénom *
+              <input className={'field' + (errors.fullName ? ' field-invalid' : '')} value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ex. Mohamed Benali" maxLength={100} autoComplete="name" />
+              {errors.fullName && <span className="form-error" role="alert">{errors.fullName}</span>}</label>
+            <label className="field-label">Téléphone *
+              <input className={'field' + (errors.phone ? ' field-invalid' : '')} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Ex. 0553 18 66 50" inputMode="tel" maxLength={20} autoComplete="tel" />
+              <span className="muted">10 chiffres : 05, 06 ou 07… (ou +213…)</span>
+              {errors.phone && <span className="form-error" role="alert">{errors.phone}</span>}</label>
+            <label className="field-label">Wilaya *
+              <select className={'field field-big' + (errors.wilaya ? ' field-invalid' : '')} value={wilaya} onChange={(e) => setWilaya(e.target.value)}>
+                <option value="">👆 Choisir votre wilaya</option>
+                {rates.map((r) => <option key={r.wilaya} value={r.wilaya}>{r.wilaya}</option>)}
+              </select>
+              {rates.length > 0 && rates.length < 58 && <span className="muted">Livraison disponible pour {rates.length} wilayas pour le moment. Si la vôtre n’apparaît pas, appelez-nous au {STORE_PHONE}.</span>}
+              {errors.wilaya && <span className="form-error" role="alert">{errors.wilaya}</span>}</label>
+            <div className="field-label">Mode de livraison *
+              <div className="choice-row" role="radiogroup" aria-label="Mode de livraison">
+                <button type="button" role="radio" aria-checked={method === 'home'} className={'choice-btn' + (method === 'home' ? ' active' : '')} onClick={() => setMethod('home')}>🏠 À domicile<small>Le livreur vient chez vous</small></button>
+                <button type="button" role="radio" aria-checked={method === 'stopdesk'} className={'choice-btn' + (method === 'stopdesk' ? ' active' : '')} onClick={() => setMethod('stopdesk')}>🏢 Bureau / Stop Desk<small>Vous récupérez au bureau</small></button>
+              </div>
             </div>
-            {rates.length > 0 && rates.length < 58 && (
-              <p className="muted">Livraison confirmée pour {rates.length} wilayas pour le moment.
-                Si votre wilaya n’apparaît pas, contactez-nous.</p>)}
-            <label className="field-label">Livraison
-              <select className="field" value={method}
-                onChange={(e) => setMethod(e.target.value as 'home' | 'stopdesk')}>
-                <option value="home">À domicile</option>
-                <option value="stopdesk">Stop Desk</option>
-              </select></label>
-            {method === 'home'
-              ? <label className="field-label">Adresse complète
-                  <input className="field" name="address" required minLength={5} maxLength={300} /></label>
-              : <input type="hidden" name="address" value="" />}
-            <label className="field-label">Code promo (facultatif)
-              <span style={{ display: 'flex', gap: 8 }}>
-                <input className="field" value={coupon} onChange={(e) => setCoupon(e.target.value)}
-                  placeholder="BIENVENUE10" />
-                <button type="button" className="btn" onClick={applyCoupon}>Appliquer</button>
-              </span></label>
-            {couponMsg && <p className="muted" role="status">{couponMsg}</p>}
-            <label className="field-label">Note (facultatif)
-              <textarea className="field" name="notes" rows={3} maxLength={500} /></label>
+            <GeolocationButton onLocation={setLocation} />
+            {!showDetail
+              ? <button type="button" className="optional-toggle" onClick={() => setShowDetail(true)}>+ Ajouter un détail (commune, adresse, note — facultatif)</button>
+              : <>
+                  <label className="field-label">Commune (facultatif)
+                    <input className="field" value={commune} onChange={(e) => setCommune(e.target.value)} placeholder="Ex. Bab Ezzouar" maxLength={100} /></label>
+                  {method === 'home' && <label className="field-label">Adresse (facultatif)
+                    <input className="field" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rue, bâtiment, repère…" maxLength={300} /></label>}
+                  <label className="field-label">Note (facultatif)
+                    <textarea className="field" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={500} /></label>
+                </>}
+            {!showPromo
+              ? <button type="button" className="optional-toggle" onClick={() => setShowPromo(true)}>+ J’ai un code promo (facultatif)</button>
+              : <>
+                  <label className="field-label">Code promo
+                    <span style={{ display: 'flex', gap: 8 }}>
+                      <input className="field" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="Votre code" />
+                      <button type="button" className="btn" onClick={applyCoupon}>Appliquer</button>
+                    </span></label>
+                  {couponMsg && <p className="muted" role="status">{couponMsg}</p>}
+                </>}
             <div className="bw-checkout-total"><span>Articles</span><b>{money(subtotal)}</b></div>
-            {discount > 0 && <div className="bw-checkout-total">
-              <span>Remise</span><b>−{money(discount)}</b></div>}
-            <div className="bw-checkout-total"><span>Livraison</span>
-              <b>{fee === null ? 'À confirmer' : money(fee)}</b></div>
+            {discount > 0 && <div className="bw-checkout-total"><span>Remise</span><b>−{money(discount)}</b></div>}
+            <div className="bw-checkout-total"><span>Livraison{wilaya ? ' · ' + wilaya : ''}</span>
+              <b>{fee === null ? (wilaya ? 'Non disponible' : 'Choisissez la wilaya') : money(fee)}</b></div>
             <div className="bw-checkout-total total"><span>Total à payer à la livraison</span>
-              <b>{fee === null ? 'À confirmer' : money(Math.max(subtotal - discount, 0) + fee)}</b></div>
-            <p className="muted">Paiement en espèces à la livraison. Le montant et le délai
-              sont confirmés par notre équipe avant préparation.</p>
-            <button className="btn" disabled={busy || unresolved || fee === null || !wilaya}>
-              {busy ? 'Envoi…' : 'Envoyer ma commande'}</button>
-            {unresolved && <p className="form-error" role="status">
-              Retirez les produits indisponibles pour commander.</p>}
+              <b>{fee === null ? '—' : money(Math.max(subtotal - discount, 0) + fee)}</b></div>
+            <p className="muted">Paiement en espèces à la livraison.{fee === null ? ' Le total s’affichera dès que vous choisirez votre wilaya.' : ''} Notre équipe vous appellera pour confirmer.</p>
+            <button className="btn order-submit" disabled={busy}>
+              {busy ? 'Envoi en cours…' : '✅ Envoyer ma commande'}</button>
+            {(!fullName.trim() || !phone.trim() || !wilaya) && !busy && <p className="muted" role="status">Pour envoyer : nom, téléphone et wilaya suffisent.</p>}
+            {unresolved && <p className="form-error" role="status">Retirez les produits indisponibles pour commander.</p>}
             {message && <p className="form-error" role="status">{message}</p>}
           </form>
         </section>

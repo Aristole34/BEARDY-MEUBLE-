@@ -2238,3 +2238,20 @@ body:has(.admin.shell) .mp-mobile-bottom-nav{display:none!important}
 @media(prefers-reduced-transparency:reduce){
  .mp-admin-main .panel,.mp-admin-main .stat,.mp-admin-main .field,.mp-admin-bottom-nav,.mp-admin-sidebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(248,250,245,.96)!important}
 }
+
+/* Simplified order form: big tap targets, optional toggles, geolocation */
+.field-invalid{border-color:#c0392b!important;box-shadow:0 0 0 3px rgba(192,57,43,.14)!important}
+.field-big{min-height:56px;font-size:16px}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice-btn{display:grid;gap:3px;padding:16px 12px;border:2px solid var(--line,#ddd);border-radius:12px;background:#fff;font-size:15px;font-weight:650;cursor:pointer;text-align:center;min-height:64px}
+.choice-btn small{font-size:11px;font-weight:400;color:var(--muted,#777)}
+.choice-btn.active{border-color:#123d35;background:#eef4ee;box-shadow:0 0 0 2px rgba(18,61,53,.15)}
+.qty-stepper{display:flex;align-items:center;gap:18px}
+.qty-stepper button{width:52px;height:52px;border-radius:50%;border:2px solid var(--line,#ddd);background:#fff;font-size:24px;cursor:pointer}
+.qty-stepper b{font-size:20px;min-width:28px;text-align:center}
+.optional-toggle{background:none;border:0;padding:10px 0;font-size:13px;color:var(--accent,#50634e);text-decoration:underline;cursor:pointer;text-align:left}
+.geo-box{display:grid;gap:6px}
+.geo-btn{width:100%;min-height:56px;font-size:15px!important}
+.geo-ok{color:#1e6b3a;font-size:13px;margin:0}
+.order-submit{width:100%;min-height:60px;font-size:15px!important}
+@media(max-width:760px){body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}

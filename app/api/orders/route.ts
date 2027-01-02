@@ -19,6 +19,7 @@ type OrderPayload = {
   couponCode?: unknown;
   website?: unknown;
   utm?: unknown;
+  location?: unknown;
 };
 
 const clean = (value: unknown) => typeof value === 'string' ? value.trim() : '';
@@ -46,9 +47,20 @@ export async function POST(request: Request) {
     else if (phoneDigits.startsWith('213') && phoneDigits.length === 12) phoneDigits = '0' + phoneDigits.slice(3);
     const phone = phoneDigits;
     const wilaya = clean(body.wilaya);
-    const commune = clean(body.commune);
-    const address = clean(body.address);
-    const notes = clean(body.notes);
+    // Commune/address are optional in the simplified form: sensible defaults
+    // keep the RPC satisfied without blocking the customer.
+    const commune = clean(body.commune) || wilaya;
+    const rawLocation = body.location && typeof body.location === 'object'
+      ? body.location as { latitude?: unknown; longitude?: unknown; accuracy?: unknown } : null;
+    const lat = Number(rawLocation?.latitude), lng = Number(rawLocation?.longitude);
+    const hasLocation = rawLocation !== null && Number.isFinite(lat) && Number.isFinite(lng)
+      && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+    const mapsLink = hasLocation ? `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}` : '';
+    const address = clean(body.address) || mapsLink;
+    const locationNote = hasLocation
+      ? `📍 Position du client : ${mapsLink}${Number.isFinite(Number(rawLocation?.accuracy)) ? ` (précision ~${Math.round(Number(rawLocation?.accuracy))} m)` : ''}`
+      : '';
+    const notes = [clean(body.notes), locationNote].filter(Boolean).join('\n').slice(0, 900);
     const website = clean(body.website);
     const requestId = clean(body.requestId);
     if (body.deliveryMethod !== undefined && body.deliveryMethod !== 'home' && body.deliveryMethod !== 'stopdesk') {
@@ -67,20 +79,22 @@ export async function POST(request: Request) {
       .filter(([, value]) => Boolean(value)));
 
     if (website) {
-      return NextResponse.json({ error: 'تعذر التحقق من الطلب. حاول مجدداً.' }, { status: 400 });
+      return NextResponse.json({ error: 'Vérification impossible. Réessayez.' }, { status: 400 });
     }
 
+    const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
     if (!items.length || items.length > 20
-      || items.some((item) => !uuid.test(item.productId) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)
-      || !fullName || fullName.length > 100
-      || !/^0[567][0-9]{8}$/.test(phoneDigits)
-      || wilaya.length < 2 || wilaya.length > 80
-      || commune.length < 2 || commune.length > 100
-      || (method === 'home' && address.length < 5)
-      || address.length > 300 || notes.length > 500
-      || (clean(body.landingPageId) !== '' && !uuid.test(clean(body.landingPageId)))
-      || !uuid.test(requestId)) {
-      return NextResponse.json({ error: 'يرجى إدخال رقم جزائري صحيح (05/06/07) والتحقق من معلومات الطلب.' }, { status: 400 });
+      || items.some((item) => !uuid.test(item.productId) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20)) {
+      return bad('Produit ou quantité invalide. Actualisez la page et réessayez.');
+    }
+    if (fullName.length < 2 || fullName.length > 100) return bad('Écrivez votre nom et prénom.');
+    if (!/^0[567][0-9]{8}$/.test(phoneDigits)) {
+      return bad('Numéro invalide : 10 chiffres commençant par 05, 06 ou 07 (ex. 0553 18 66 50), ou +213 suivi du numéro sans le 0.');
+    }
+    if (wilaya.length < 2 || wilaya.length > 80) return bad('Choisissez votre wilaya.');
+    if (commune.length > 100 || address.length > 300) return bad('Adresse trop longue. Raccourcissez-la et réessayez.');
+    if ((clean(body.landingPageId) !== '' && !uuid.test(clean(body.landingPageId))) || !uuid.test(requestId)) {
+      return bad('Demande invalide. Actualisez la page et réessayez.');
     }
 
     const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -89,7 +103,7 @@ export async function POST(request: Request) {
       p_phone: phone,
       p_wilaya: wilaya,
       p_commune: commune,
-      p_address: address || ('Stop Desk - ' + commune),
+      p_address: address || (method === 'stopdesk' ? 'Stop Desk - ' + commune : 'À confirmer par téléphone'),
       p_notes: notes,
       p_items: items.map((item) => ({ product_id: item.productId, quantity: item.quantity })),
       p_delivery_method: method,
@@ -101,10 +115,17 @@ export async function POST(request: Request) {
 
     if (error) {
       const message = error.message || '';
-      const safe = message.includes('التوصيل') || message.includes('متاح') || message.includes('الكمية')
-        || message.includes('معلومات') || message.includes('صالح') || message.includes('الهاتف')
-        ? message
-        : 'Impossible de confirmer cette commande pour le moment. Veuillez réessayer.';
+      const safe = message.includes('الخصم') && message.includes('أدنى')
+        ? 'Ce code promo demande un montant minimum plus élevé.'
+        : message.includes('الخصم')
+        ? 'Code promo invalide ou expiré. Retirez-le ou vérifiez-le, puis réessayez.'
+        : message.includes('الهاتف')
+        ? 'Numéro invalide : 10 chiffres commençant par 05, 06 ou 07.'
+        : message.includes('غير منشور') || message.includes('الهبوط')
+        ? 'Ce produit n’est plus disponible à la commande. Choisissez un autre modèle ou appelez-nous.'
+        : message.includes('التوصيل') || message.includes('متاح')
+        ? 'Livraison non disponible pour cette wilaya pour le moment. Appelez-nous au 0553 18 66 50 pour commander.'
+        : 'Impossible de confirmer cette commande pour le moment. Réessayez ou appelez-nous au 0553 18 66 50.';
       return NextResponse.json({ error: safe }, { status: 409 });
     }
 
@@ -116,6 +137,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, orderNumber: result.order_number, totalDzd: result.total_dzd, discountDzd: result.discount_dzd || 0 });
   } catch (error) {
     console.error('order submission failed', error);
-    return NextResponse.json({ error: 'Une erreur est survenue. Veuillez réessayer ou nous contacter.' }, { status: 500 });
+    return NextResponse.json({ error: 'Une erreur est survenue. Réessayez ou appelez-nous au 0553 18 66 50.' }, { status: 500 });
   }
 }
