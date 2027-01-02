@@ -38,3 +38,40 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .mp2-rate-row label{flex:1}.mp2-rate-row input{width:100%}
  .mp2-search{display:none}
 }
+
+/* Floating pill shortcut bar — cream pill, olive active tile (reference image).
+   Shown on mobile and desktop; centered in the content area beside the sidebar. */
+.mp2-shell{padding-bottom:118px}
+.mp2-bottom{
+  display:flex;position:fixed;z-index:40;
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  left:calc(254px + (100vw - 254px)/2);transform:translateX(-50%);
+  width:min(560px,calc(100vw - 32px));height:76px;padding:9px;
+  align-items:stretch;justify-content:space-between;gap:4px;
+  background:linear-gradient(180deg,#f7f8f1,#eff1e6);
+  border:1px solid #ffffff;border-radius:999px;
+  box-shadow:0 18px 42px rgba(38,42,24,.20),0 4px 14px rgba(38,42,24,.10),inset 0 1px 0 #fff;
+}
+.mp2-bottom button{
+  flex:1;border:0;background:transparent;border-radius:24px;cursor:pointer;
+  display:grid;place-items:center;color:#4c4f4a;
+  transition:background .18s ease,color .18s ease,transform .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.mp2-bottom button:hover{color:#2f332c}
+.mp2-bottom button:active{transform:scale(.96)}
+.mp2-bottom button.active{
+  background:linear-gradient(160deg,#77885a,#5f7247);
+  color:#fff;box-shadow:0 10px 22px rgba(95,114,71,.38),inset 0 1px 0 rgba(255,255,255,.28);
+}
+@media(max-width:1050px){
+  .mp2-bottom{left:calc(220px + (100vw - 220px)/2)}
+}
+@media(max-width:700px){
+  .mp2-shell{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  .mp2-bottom{
+    left:14px;right:14px;transform:none;width:auto;height:72px;padding:8px;
+    bottom:calc(14px + env(safe-area-inset-bottom));
+  }
+  .mp2-bottom button{border-radius:22px}
+}

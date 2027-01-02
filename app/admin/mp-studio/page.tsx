@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ClipboardList, Heart, Home, Store, UserRound } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import "./studio.css";
 
@@ -960,18 +961,23 @@ export default function MPStudio() {
             <span>MP Studio · Accès protégé par Supabase</span></footer>
         </div>
 
-        <nav className="mp2-bottom" aria-label="Navigation mobile">
-          {nav.filter((n) => ["overview", "orders", "products", "analytics"].includes(n.id))
-            .map((n) => (
-              <button key={n.id} className={section === n.id ? "active" : ""}
-                aria-current={section === n.id ? "page" : undefined} onClick={() => go(n.id)}>
-                <i aria-hidden="true">{n.ico}</i>
-                <small>{n.id === "overview" ? "Accueil" : n.label}</small>
-              </button>))}
-          <button className={menuOpen ? "active" : ""} onClick={() => setMenuOpen(true)}
-            aria-label="Toutes les sections">
-            <i aria-hidden="true">☰</i><small>Plus</small>
-          </button>
+        {/* Floating pill shortcut bar (reference design): home / store /
+            heart / orders / account. Full section list stays in the
+            sidebar (desktop) and the ☰ drawer (mobile). */}
+        <nav className="mp2-bottom" aria-label="Raccourcis MP Studio">
+          {([
+            { id: "overview", label: "Accueil", Icon: Home },
+            { id: "products", label: "Produits", Icon: Store },
+            { id: "landing", label: "Pages de vente", Icon: Heart },
+            { id: "orders", label: "Commandes", Icon: ClipboardList },
+            { id: "settings", label: "Paramètres", Icon: UserRound },
+          ] as const).map(({ id, label, Icon }) => (
+            <button key={id} type="button" title={label} aria-label={label}
+              className={section === id ? "active" : ""}
+              aria-current={section === id ? "page" : undefined}
+              onClick={() => go(id)}>
+              <Icon size={27} strokeWidth={1.9} aria-hidden="true" />
+            </button>))}
         </nav>
       </section>
     </main>
