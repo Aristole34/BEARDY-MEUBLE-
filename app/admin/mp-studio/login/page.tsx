@@ -17,7 +17,7 @@ export default function MPStudioLogin(){
    const {data,error:authError}=await supabase.auth.signInWithPassword({email:email.trim(),password});
    if(authError){setError(authError.message==="Invalid login credentials"?"Adresse e-mail ou mot de passe incorrect.":authError.message);return;}
    if(!data.user){setError("Connexion non confirmée. Réessayez.");return;}
-   const {data:member,error:memberError}=await supabase.from("admin_users").select("user_id,role").eq("user_id",data.user.id).maybeSingle();
+   const {data:member,error:memberError}=await supabase.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
    if(memberError){await supabase.auth.signOut();setError("Authentification réussie, mais vérification du rôle impossible : "+memberError.message);return;}
    if(!member){await supabase.auth.signOut();setError("Ce compte existe, mais il n’est pas autorisé dans admin_users. Demandez à l’administrateur principal de lui attribuer un accès.");return;}
    window.location.replace("/admin/mp-studio");
